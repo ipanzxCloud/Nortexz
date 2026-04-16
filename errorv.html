@@ -1,0 +1,2280 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Cryveth (CV) — by @NortexZ</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:ital,wght@0,300;0,400;0,600;0,800;1,400&family=Syne:wght@400;600;700;800&family=DM+Sans:ital,wght@0,300;0,400;0,500;1,300&display=swap" rel="stylesheet">
+<style>
+:root {
+  --bg:     #06080d;
+  --bg2:    #090c13;
+  --bg3:    #0c1018;
+  --surface:  #101520;
+  --surface2: #151c28;
+  --surface3: #1a2234;
+  --border:   #1e2a3d;
+  --border2:  #263347;
+  --border3:  #2e3e58;
+  --neon-cyan:  #00e5ff;
+  --neon-blue:  #2979ff;
+  --neon-purple:#a855f7;
+  --neon-pink:  #f72585;
+  --neon-green: #00ff94;
+  --neon-yellow:#ffe066;
+  --neon-orange:#ff7043;
+  --neon-red:   #ff3d57;
+  --text:   #dde6f5;
+  --text2:  #8fa3be;
+  --text3:  #536380;
+  --glow-cyan:  rgba(0,229,255,0.18);
+  --glow-purple:rgba(168,85,247,0.15);
+  --glow-pink:  rgba(247,37,133,0.15);
+  --glow-green: rgba(0,255,148,0.12);
+}
+
+*,*::before,*::after{box-sizing:border-box;margin:0;padding:0}
+html{scroll-behavior:smooth}
+body{
+  background:var(--bg);
+  color:var(--text);
+  font-family:'DM Sans',sans-serif;
+  font-size:15px;
+  line-height:1.75;
+  overflow-x:hidden;
+}
+
+/* === GRID BACKGROUND === */
+body::before{
+  content:'';
+  position:fixed;inset:0;
+  background-image:
+    linear-gradient(rgba(0,229,255,0.025) 1px, transparent 1px),
+    linear-gradient(90deg, rgba(0,229,255,0.025) 1px, transparent 1px);
+  background-size: 40px 40px;
+  pointer-events:none;
+  z-index:0;
+}
+body::after{
+  content:'';
+  position:fixed;inset:0;
+  background: radial-gradient(ellipse 80% 50% at 50% -10%, rgba(0,229,255,0.06), transparent),
+              radial-gradient(ellipse 60% 40% at 100% 60%, rgba(168,85,247,0.06), transparent),
+              radial-gradient(ellipse 50% 40% at 0% 80%, rgba(0,255,148,0.04), transparent);
+  pointer-events:none;
+  z-index:0;
+}
+
+/* === SCROLLBAR === */
+::-webkit-scrollbar{width:5px}
+::-webkit-scrollbar-track{background:var(--bg)}
+::-webkit-scrollbar-thumb{background:var(--border3);border-radius:3px}
+::-webkit-scrollbar-thumb:hover{background:var(--neon-cyan)}
+
+/* === ANIMATIONS === */
+@keyframes fadeUp{from{opacity:0;transform:translateY(24px)}to{opacity:1;transform:translateY(0)}}
+@keyframes bounce{0%,100%{transform:rotate(45deg) translate(0,0)}50%{transform:rotate(45deg) translate(4px,4px)}}
+@keyframes pulse-glow{0%,100%{opacity:.6}50%{opacity:1}}
+@keyframes scanline{0%{transform:translateY(-100%)}100%{transform:translateY(100vh)}}
+@keyframes flicker{0%,100%{opacity:1}92%{opacity:1}93%{opacity:.8}94%{opacity:1}96%{opacity:.9}97%{opacity:1}}
+@keyframes slide-in-right{from{opacity:0;transform:translateX(20px)}to{opacity:1;transform:translateX(0)}}
+@keyframes neon-pulse{
+  0%,100%{text-shadow:0 0 5px var(--neon-cyan),0 0 10px var(--neon-cyan),0 0 20px var(--neon-cyan)}
+  50%{text-shadow:0 0 10px var(--neon-cyan),0 0 25px var(--neon-cyan),0 0 50px var(--neon-cyan)}
+}
+@keyframes border-flow{
+  0%{background-position:0% 50%}
+  50%{background-position:100% 50%}
+  100%{background-position:0% 50%}
+}
+
+/* === SCANLINE EFFECT === */
+.scanline{
+  position:fixed;top:0;left:0;right:0;
+  height:3px;
+  background:linear-gradient(90deg,transparent,rgba(0,229,255,0.15),transparent);
+  z-index:9999;pointer-events:none;
+  animation:scanline 8s linear infinite;
+  opacity:.3;
+}
+
+/* === NAVBAR === */
+.navbar{
+  position:fixed;top:0;left:0;right:0;
+  z-index:1000;
+  padding:12px 28px;
+  display:flex;align-items:center;justify-content:space-between;
+  background:rgba(6,8,13,0.88);
+  backdrop-filter:blur(24px);
+  border-bottom:1px solid rgba(0,229,255,0.1);
+  box-shadow:0 1px 0 rgba(0,229,255,0.05), 0 4px 30px rgba(0,0,0,0.4);
+}
+.nav-left{display:flex;align-items:center;gap:16px}
+.nav-logo{
+  font-family:'Syne',sans-serif;
+  font-size:18px;font-weight:800;
+  color:var(--neon-cyan);
+  letter-spacing:-0.5px;
+  animation:flicker 8s infinite;
+  text-shadow:0 0 8px rgba(0,229,255,0.5);
+}
+.nav-version{
+  font-family:'JetBrains Mono',monospace;
+  font-size:10px;padding:3px 8px;
+  background:rgba(0,229,255,0.08);
+  border:1px solid rgba(0,229,255,0.2);
+  border-radius:4px;color:var(--text3);
+  letter-spacing:1px;
+}
+.nav-right{display:flex;align-items:center;gap:12px}
+.nav-badge{
+  font-family:'JetBrains Mono',monospace;
+  font-size:11px;padding:5px 14px;
+  background:rgba(168,85,247,0.1);
+  border:1px solid rgba(168,85,247,0.35);
+  border-radius:6px;color:var(--neon-purple);
+  text-decoration:none;transition:all .25s;
+}
+.nav-badge:hover{
+  background:rgba(168,85,247,0.2);
+  box-shadow:0 0 12px rgba(168,85,247,0.3);
+  transform:translateY(-1px);
+}
+.nav-status{
+  display:flex;align-items:center;gap:6px;
+  font-family:'JetBrains Mono',monospace;
+  font-size:10px;color:var(--neon-green);letter-spacing:1px;
+}
+.status-dot{
+  width:6px;height:6px;border-radius:50%;
+  background:var(--neon-green);
+  box-shadow:0 0 6px var(--neon-green);
+  animation:pulse-glow 2s infinite;
+}
+
+/* === HERO === */
+.hero{
+  min-height:100vh;
+  display:flex;flex-direction:column;
+  align-items:center;justify-content:center;
+  text-align:center;
+  padding:120px 24px 80px;
+  position:relative;overflow:hidden;
+}
+.hero-glow-a{
+  position:absolute;width:800px;height:800px;
+  background:radial-gradient(ellipse,rgba(0,229,255,0.05) 0%,transparent 65%);
+  top:50%;left:50%;transform:translate(-50%,-50%);
+  pointer-events:none;
+  animation:pulse-glow 4s infinite;
+}
+.hero-glow-b{
+  position:absolute;width:600px;height:600px;
+  background:radial-gradient(ellipse,rgba(168,85,247,0.06) 0%,transparent 65%);
+  top:20%;right:-15%;pointer-events:none;
+}
+.hero-glow-c{
+  position:absolute;width:400px;height:400px;
+  background:radial-gradient(ellipse,rgba(0,255,148,0.04) 0%,transparent 65%);
+  bottom:10%;left:-10%;pointer-events:none;
+}
+.hero-eyebrow{
+  font-family:'JetBrains Mono',monospace;
+  font-size:11px;letter-spacing:4px;
+  color:var(--neon-cyan);text-transform:uppercase;
+  margin-bottom:24px;
+  opacity:0;animation:fadeUp .8s .2s forwards;
+  display:flex;align-items:center;gap:12px;
+}
+.hero-eyebrow::before,.hero-eyebrow::after{
+  content:'';flex:1;max-width:60px;height:1px;
+  background:linear-gradient(90deg,transparent,var(--neon-cyan));
+}
+.hero-eyebrow::after{
+  background:linear-gradient(90deg,var(--neon-cyan),transparent);
+}
+.hero h1{
+  font-family:'Syne',sans-serif;
+  font-size:clamp(40px,7vw,84px);
+  font-weight:800;line-height:1.05;
+  letter-spacing:-2.5px;
+  margin-bottom:28px;
+  opacity:0;animation:fadeUp .8s .4s forwards;
+}
+.hero h1 .line1{
+  color:var(--text);display:block;
+}
+.hero h1 .line2{
+  display:block;
+  background:linear-gradient(120deg,var(--neon-cyan) 0%,var(--neon-purple) 50%,var(--neon-pink) 100%);
+  -webkit-background-clip:text;-webkit-text-fill-color:transparent;background-clip:text;
+  background-size:200% 200%;
+  animation:border-flow 4s ease infinite;
+}
+.hero-sub{
+  max-width:580px;font-size:16px;
+  color:var(--text2);line-height:1.85;
+  margin-bottom:48px;font-weight:300;
+  opacity:0;animation:fadeUp .8s .6s forwards;
+}
+.hero-chips{
+  display:flex;gap:10px;flex-wrap:wrap;justify-content:center;
+  margin-bottom:52px;
+  opacity:0;animation:fadeUp .8s .7s forwards;
+}
+.hero-chip{
+  font-family:'JetBrains Mono',monospace;
+  font-size:11px;padding:5px 12px;
+  border-radius:4px;border:1px solid var(--border3);
+  color:var(--text3);background:var(--surface);
+}
+.hero-stats{
+  display:flex;gap:40px;flex-wrap:wrap;justify-content:center;
+  opacity:0;animation:fadeUp .8s .8s forwards;
+}
+.stat-item{text-align:center}
+.stat-num{
+  font-family:'Syne',sans-serif;font-size:32px;font-weight:800;
+  background:linear-gradient(135deg,var(--neon-cyan),var(--neon-purple));
+  -webkit-background-clip:text;-webkit-text-fill-color:transparent;background-clip:text;
+  line-height:1.1;
+}
+.stat-label{
+  font-size:11px;color:var(--text3);
+  text-transform:uppercase;letter-spacing:1.5px;
+  font-family:'JetBrains Mono',monospace;margin-top:4px;
+}
+.stat-divider{width:1px;background:var(--border2);align-self:stretch}
+.scroll-hint{
+  position:absolute;bottom:32px;left:50%;transform:translateX(-50%);
+  display:flex;flex-direction:column;align-items:center;gap:8px;
+  opacity:0;animation:fadeUp .8s 1.2s forwards;
+}
+.scroll-hint span{
+  font-size:10px;color:var(--text3);
+  font-family:'JetBrains Mono',monospace;letter-spacing:3px;
+}
+.scroll-arrow{
+  width:18px;height:18px;
+  border-right:1.5px solid var(--text3);border-bottom:1.5px solid var(--text3);
+  transform:rotate(45deg);animation:bounce 1.5s infinite;
+}
+
+/* === CONTAINER === */
+.container{max-width:1280px;margin:0 auto;padding:0 24px}
+
+/* === SECTION HEADER === */
+.section-header{text-align:center;padding:80px 24px 40px}
+.section-tag{
+  font-family:'JetBrains Mono',monospace;font-size:10px;
+  letter-spacing:3.5px;color:var(--neon-cyan);
+  text-transform:uppercase;margin-bottom:16px;display:block;
+}
+.section-title{
+  font-family:'Syne',sans-serif;
+  font-size:clamp(26px,3.5vw,40px);
+  font-weight:800;letter-spacing:-1px;line-height:1.1;
+  margin-bottom:14px;
+}
+.section-desc{color:var(--text2);font-size:15px;max-width:520px;margin:0 auto;font-weight:300}
+
+/* === SEARCH === */
+.search-wrap{
+  position:relative;max-width:600px;margin:0 auto 28px;
+}
+.search-icon{
+  position:absolute;left:16px;top:50%;transform:translateY(-50%);
+  font-size:14px;pointer-events:none;
+}
+.search-input{
+  width:100%;padding:13px 16px 13px 44px;
+  background:var(--surface);
+  border:1px solid var(--border2);border-radius:10px;
+  color:var(--text);font-size:14px;font-family:'DM Sans',sans-serif;
+  outline:none;transition:all .25s;
+}
+.search-input:focus{
+  border-color:var(--neon-cyan);
+  box-shadow:0 0 0 3px rgba(0,229,255,0.08), 0 0 20px rgba(0,229,255,0.06);
+}
+.search-input::placeholder{color:var(--text3)}
+
+/* === LANG TABS === */
+.lang-tabs{
+  display:flex;flex-wrap:wrap;gap:8px;justify-content:center;
+  padding:0 24px 36px;
+  position:sticky;top:56px;z-index:100;
+  background:linear-gradient(to bottom,var(--bg) 75%,transparent);
+  padding-top:16px;padding-bottom:20px;
+}
+.lang-tab{
+  font-family:'JetBrains Mono',monospace;font-size:11.5px;
+  padding:8px 16px;border-radius:7px;
+  border:1px solid var(--border2);
+  background:var(--surface);color:var(--text2);
+  cursor:pointer;transition:all .2s;
+  display:flex;align-items:center;gap:6px;white-space:nowrap;
+}
+.lang-tab:hover{border-color:var(--neon-cyan);color:var(--neon-cyan);background:rgba(0,229,255,0.06)}
+.lang-tab.active{
+  background:rgba(0,229,255,0.08);
+  border-color:var(--neon-cyan);color:var(--neon-cyan);
+  box-shadow:0 0 14px rgba(0,229,255,0.1);
+}
+.lang-dot{width:7px;height:7px;border-radius:50%;flex-shrink:0;box-shadow:0 0 5px currentColor}
+
+/* === ERROR SECTIONS === */
+.error-section{display:none;padding:0 24px 100px}
+.error-section.active{display:block}
+
+/* === INTRO BANNER === */
+.intro-banner{
+  margin-bottom:36px;
+  padding:20px 24px;
+  background:linear-gradient(135deg,rgba(0,229,255,0.04),rgba(168,85,247,0.04));
+  border:1px solid rgba(0,229,255,0.12);
+  border-radius:12px;
+  border-left:3px solid var(--neon-cyan);
+  font-size:14px;color:var(--text2);line-height:1.75;
+}
+.intro-banner strong{color:var(--neon-cyan)}
+
+/* === CATEGORY === */
+.error-category{margin-bottom:52px}
+.category-title{
+  font-family:'Syne',sans-serif;font-size:20px;font-weight:700;
+  margin-bottom:24px;display:flex;align-items:center;gap:12px;
+  padding-bottom:14px;border-bottom:1px solid var(--border);
+}
+.category-icon{
+  width:34px;height:34px;border-radius:8px;
+  display:flex;align-items:center;justify-content:center;font-size:16px;
+  flex-shrink:0;
+}
+
+/* === ERROR GRID === */
+.error-grid{display:grid;gap:18px}
+
+/* === ERROR CARD === */
+.error-card{
+  background:var(--surface);
+  border:1px solid var(--border);
+  border-radius:14px;overflow:hidden;
+  transition:border-color .3s, transform .2s, box-shadow .3s;
+  position:relative;
+}
+.error-card:hover{
+  border-color:var(--border3);
+  transform:translateY(-3px);
+  box-shadow:0 16px 48px rgba(0,0,0,0.35);
+}
+.error-card::before{
+  content:'';position:absolute;top:0;left:0;right:0;height:2px;
+}
+.error-card.severity-critical::before{background:linear-gradient(90deg,var(--neon-red),var(--neon-orange))}
+.error-card.severity-warning::before{background:linear-gradient(90deg,var(--neon-yellow),var(--neon-orange))}
+.error-card.severity-info::before{background:linear-gradient(90deg,var(--neon-cyan),var(--neon-blue))}
+.error-card.severity-security::before{background:linear-gradient(90deg,var(--neon-pink),var(--neon-purple))}
+.error-card.severity-perf::before{background:linear-gradient(90deg,var(--neon-green),var(--neon-cyan))}
+
+/* glow tint on hover per severity */
+.error-card.severity-critical:hover{box-shadow:0 16px 48px rgba(0,0,0,.35),0 0 0 1px rgba(255,61,87,.15)}
+.error-card.severity-warning:hover{box-shadow:0 16px 48px rgba(0,0,0,.35),0 0 0 1px rgba(255,224,102,.1)}
+.error-card.severity-info:hover{box-shadow:0 16px 48px rgba(0,0,0,.35),0 0 0 1px rgba(0,229,255,.1)}
+.error-card.severity-security:hover{box-shadow:0 16px 48px rgba(0,0,0,.35),0 0 0 1px rgba(247,37,133,.15)}
+
+.card-header{
+  padding:20px 24px 0;
+  display:flex;align-items:flex-start;justify-content:space-between;
+  gap:12px;flex-wrap:wrap;
+}
+.error-name{
+  font-family:'JetBrains Mono',monospace;font-size:13.5px;font-weight:600;
+  color:var(--neon-cyan);
+}
+.error-badges{display:flex;gap:7px;flex-wrap:wrap}
+.badge{
+  font-family:'JetBrains Mono',monospace;font-size:9.5px;
+  padding:3px 9px;border-radius:4px;font-weight:600;
+  text-transform:uppercase;letter-spacing:.5px;white-space:nowrap;
+}
+.badge-critical{background:rgba(255,61,87,0.12);color:var(--neon-red);border:1px solid rgba(255,61,87,0.25)}
+.badge-warning{background:rgba(255,224,102,0.1);color:var(--neon-yellow);border:1px solid rgba(255,224,102,0.25)}
+.badge-info{background:rgba(0,229,255,0.08);color:var(--neon-cyan);border:1px solid rgba(0,229,255,0.2)}
+.badge-runtime{background:rgba(255,112,67,0.1);color:var(--neon-orange);border:1px solid rgba(255,112,67,0.2)}
+.badge-syntax{background:rgba(168,85,247,0.1);color:var(--neon-purple);border:1px solid rgba(168,85,247,0.2)}
+.badge-network{background:rgba(0,255,148,0.08);color:var(--neon-green);border:1px solid rgba(0,255,148,0.2)}
+.badge-logic{background:rgba(255,112,67,0.1);color:var(--neon-orange);border:1px solid rgba(255,112,67,0.2)}
+.badge-security{background:rgba(247,37,133,0.1);color:var(--neon-pink);border:1px solid rgba(247,37,133,0.25)}
+.badge-perf{background:rgba(0,255,148,0.08);color:var(--neon-green);border:1px solid rgba(0,255,148,0.2)}
+.badge-compile{background:rgba(168,85,247,0.1);color:var(--neon-purple);border:1px solid rgba(168,85,247,0.2)}
+.badge-async{background:rgba(0,229,255,0.08);color:#82d8ff;border:1px solid rgba(0,229,255,0.15)}
+
+.card-body{padding:14px 24px 18px}
+.error-desc{
+  font-size:13.5px;color:var(--text2);line-height:1.75;
+  margin-bottom:16px;
+}
+.error-desc code{
+  font-family:'JetBrains Mono',monospace;font-size:12px;
+  background:rgba(0,229,255,0.07);color:var(--neon-cyan);
+  padding:1px 6px;border-radius:4px;
+}
+.error-cause-title,.error-fix-title{
+  font-family:'JetBrains Mono',monospace;font-size:11px;
+  letter-spacing:1.5px;text-transform:uppercase;
+  margin-bottom:10px;font-weight:600;
+}
+.error-cause-title{color:var(--neon-orange)}
+.error-fix-title{color:var(--neon-green);margin-top:16px}
+.error-causes,.error-fixes{
+  list-style:none;display:flex;flex-direction:column;gap:6px;
+}
+.error-causes li,.error-fixes li{
+  font-size:13.5px;color:var(--text2);line-height:1.65;
+  padding-left:20px;position:relative;
+}
+.error-causes li::before{content:'►';position:absolute;left:0;font-size:8px;top:5px;color:var(--neon-orange)}
+.error-fixes li::before{content:'✓';position:absolute;left:0;font-size:10px;top:3px;color:var(--neon-green)}
+.error-causes li code,.error-fixes li code{
+  font-family:'JetBrains Mono',monospace;font-size:12px;
+  background:rgba(0,229,255,0.07);color:var(--neon-cyan);
+  padding:1px 6px;border-radius:4px;
+}
+
+/* === CARD TOGGLE === */
+.card-toggle{
+  width:100%;padding:13px 24px;
+  background:rgba(0,229,255,0.03);
+  border:none;border-top:1px solid var(--border);
+  color:var(--text3);cursor:pointer;
+  display:flex;align-items:center;justify-content:space-between;
+  font-family:'JetBrains Mono',monospace;font-size:11px;
+  letter-spacing:1px;text-transform:uppercase;
+  transition:all .2s;
+}
+.card-toggle:hover{background:rgba(0,229,255,0.06);color:var(--neon-cyan)}
+.toggle-icon{transition:transform .25s;display:inline-block;font-size:10px}
+.toggle-icon.open{transform:rotate(180deg)}
+.card-details{
+  max-height:0;overflow:hidden;transition:max-height .4s cubic-bezier(.4,0,.2,1);
+}
+.card-details.open{max-height:1000px}
+
+/* === CODE BLOCK === */
+.code-block{
+  margin:0;background:var(--bg);
+  border-top:1px solid var(--border);
+}
+.code-header{
+  display:flex;align-items:center;justify-content:space-between;
+  padding:10px 16px;border-bottom:1px solid var(--border);
+  background:rgba(255,255,255,0.02);
+}
+.code-dots{display:flex;gap:6px}
+.dot{width:10px;height:10px;border-radius:50%}
+.dot:nth-child(1){background:#ff5f57}
+.dot:nth-child(2){background:#ffbd2e}
+.dot:nth-child(3){background:#28c840}
+.code-lang{
+  font-family:'JetBrains Mono',monospace;font-size:10px;
+  color:var(--text3);letter-spacing:1.5px;text-transform:uppercase;
+}
+.code-content{
+  padding:18px;font-family:'JetBrains Mono',monospace;font-size:12.5px;
+  line-height:1.8;white-space:pre;overflow-x:auto;color:#c9d1d9;
+}
+.code-content::-webkit-scrollbar{height:4px}
+.code-content::-webkit-scrollbar-track{background:transparent}
+.code-content::-webkit-scrollbar-thumb{background:var(--border3);border-radius:2px}
+.code-keyword{color:#ff79c6}
+.code-string{color:#f1fa8c}
+.code-comment{color:#6272a4;font-style:italic}
+.code-func{color:#50fa7b}
+.code-var{color:#8be9fd}
+.code-num{color:#bd93f9}
+.code-prop{color:#ffb86c}
+
+/* === FOOTER === */
+footer{
+  text-align:center;padding:60px 24px;
+  border-top:1px solid var(--border);
+  background:var(--bg2);position:relative;overflow:hidden;
+}
+footer::before{
+  content:'';position:absolute;top:0;left:50%;transform:translateX(-50%);
+  width:300px;height:1px;
+  background:linear-gradient(90deg,transparent,var(--neon-cyan),transparent);
+}
+.footer-logo{
+  font-family:'Syne',sans-serif;font-size:26px;font-weight:800;
+  color:var(--neon-cyan);
+  text-shadow:0 0 20px rgba(0,229,255,0.4);
+  margin-bottom:12px;
+}
+.footer-made{color:var(--text3);font-family:'JetBrains Mono',monospace;font-size:12px;margin-bottom:16px}
+.footer-credit{color:var(--text2);font-size:14px;margin-bottom:10px}
+.footer-credit a{color:var(--neon-purple);text-decoration:none;transition:color .2s}
+.footer-credit a:hover{color:var(--neon-cyan)}
+.footer-copy{color:var(--text3);font-size:12px;font-family:'JetBrains Mono',monospace}
+.footer-tags{display:flex;gap:8px;justify-content:center;flex-wrap:wrap;margin-top:20px}
+.footer-tag{
+  font-family:'JetBrains Mono',monospace;font-size:10px;
+  padding:3px 10px;border:1px solid var(--border2);
+  border-radius:4px;color:var(--text3);
+}
+
+/* === MOBILE === */
+@media(max-width:600px){
+  .hero h1{letter-spacing:-1.5px}
+  .card-header{flex-direction:column}
+  .hero-stats{gap:24px}
+  .stat-divider{display:none}
+  .code-content{font-size:11px;padding:14px}
+  .card-body,.card-header{padding-left:16px;padding-right:16px}
+  .card-toggle{padding:12px 16px}
+  .nav-status{display:none}
+  .nav-version{display:none}
+}
+</style>
+</head>
+<body>
+
+<div class="scanline"></div>
+
+<!-- NAVBAR -->
+<nav class="navbar">
+  <div class="nav-left">
+    <div class="nav-logo">⟨ Cryveth (CV) /⟩</div>
+    <div class="nav-version">v2.0</div>
+  </div>
+  <div class="nav-right">
+    <div class="nav-status"><div class="status-dot"></div>LIVE</div>
+    <a href="https://t.me/NortexZ" class="nav-badge" target="_blank">@NortexZ</a>
+  </div>
+</nav>
+
+<!-- HERO -->
+<section class="hero">
+  <div class="hero-glow-a"></div>
+  <div class="hero-glow-b"></div>
+  <div class="hero-glow-c"></div>
+  <div class="hero-eyebrow">// Dokumentasi Error Lengkap &amp; Cara Fixnya</div>
+  <h1>
+    <span class="line1">Semua Error.</span>
+    <span class="line2">Semua Solusi.</span>
+  </h1>
+  <p class="hero-sub">Referensi error paling lengkap untuk Telegram Bot, JavaScript, Python, HTML/CSS, C++, Node.js — dijelaskan dengan bahasa yang mudah dipahami, lengkap dengan contoh kode dan cara fixnya.</p>
+  <div class="hero-chips">
+    <span class="hero-chip">node-telegram-bot-api</span>
+    <span class="hero-chip">Telegraf</span>
+    <span class="hero-chip">JavaScript</span>
+    <span class="hero-chip">Python</span>
+    <span class="hero-chip">HTML / CSS</span>
+    <span class="hero-chip">C++</span>
+    <span class="hero-chip">Node.js</span>
+  </div>
+  <div class="hero-stats">
+    <div class="stat-item"><div class="stat-num">150+</div><div class="stat-label">Error Types</div></div>
+    <div class="stat-divider"></div>
+    <div class="stat-item"><div class="stat-num">7</div><div class="stat-label">Languages</div></div>
+    <div class="stat-divider"></div>
+    <div class="stat-item"><div class="stat-num">100%</div><div class="stat-label">Valid &amp; Fixed</div></div>
+    <div class="stat-divider"></div>
+    <div class="stat-item"><div class="stat-num">∞</div><div class="stat-label">Easy Explained</div></div>
+  </div>
+  <div class="scroll-hint">
+    <span>SCROLL</span>
+    <div class="scroll-arrow"></div>
+  </div>
+</section>
+
+<!-- MAIN -->
+<main class="container">
+
+  <div class="section-header">
+    <span class="section-tag">// Error Reference Database</span>
+    <h2 class="section-title">Pilih Bahasa Pemrograman</h2>
+    <p class="section-desc">Klik tab sesuai bahasa, cari error yang kamu hadapi, dan temukan solusinya.</p>
+  </div>
+
+  <div class="search-wrap">
+    <span class="search-icon">🔍</span>
+    <input class="search-input" type="text" id="searchInput" placeholder="Cari error... contoh: TypeError, 401, undefined, segfault">
+  </div>
+
+  <!-- LANG TABS -->
+  <div class="lang-tabs">
+    <button class="lang-tab active" onclick="switchTab('telegram',event)"><span class="lang-dot" style="color:var(--neon-cyan)"></span>NTBA</button>
+    <button class="lang-tab" onclick="switchTab('telegraf',event)"><span class="lang-dot" style="color:var(--neon-purple)"></span>Telegraf</button>
+    <button class="lang-tab" onclick="switchTab('js',event)"><span class="lang-dot" style="color:var(--neon-yellow)"></span>JavaScript</button>
+    <button class="lang-tab" onclick="switchTab('nodejs',event)"><span class="lang-dot" style="color:var(--neon-green)"></span>Node.js</button>
+    <button class="lang-tab" onclick="switchTab('python',event)"><span class="lang-dot" style="color:#4fc3f7)"></span>Python</button>
+    <button class="lang-tab" onclick="switchTab('html',event)"><span class="lang-dot" style="color:var(--neon-orange)"></span>HTML</button>
+    <button class="lang-tab" onclick="switchTab('css',event)"><span class="lang-dot" style="color:var(--neon-pink)"></span>CSS</button>
+    <button class="lang-tab" onclick="switchTab('cpp',event)"><span class="lang-dot" style="color:var(--neon-red)"></span>C++</button>
+  </div>
+
+  <!-- ========================================== -->
+  <!-- SECTION: node-telegram-bot-api -->
+  <!-- ========================================== -->
+  <div class="error-section active" id="section-telegram">
+    <div class="intro-banner">
+      <strong>📦 node-telegram-bot-api (NTBA)</strong> — Library Node.js paling populer untuk membuat bot Telegram. Error di sini berasal dari Telegram API, koneksi jaringan, atau logika kode kamu sendiri. Semua bisa dipahami — dan semua bisa difix!
+    </div>
+
+    <!-- NETWORK ERRORS -->
+    <div class="error-category">
+      <h3 class="category-title">
+        <div class="category-icon" style="background:rgba(0,229,255,0.1);color:var(--neon-cyan)">🌐</div>
+        Network &amp; API Errors
+      </h3>
+      <div class="error-grid">
+
+        <div class="error-card severity-critical">
+          <div class="card-header">
+            <div class="error-name">ETELEGRAM: 401 Unauthorized</div>
+            <div class="error-badges"><span class="badge badge-critical">Critical</span><span class="badge badge-network">API</span></div>
+          </div>
+          <div class="card-body">
+            <p class="error-desc">Bot kamu tidak diizinkan masuk ke API Telegram. Token bot yang kamu gunakan salah, kedaluwarsa, atau tidak valid. Bayangkan mencoba masuk rumah dengan kunci yang salah.</p>
+            <div class="error-cause-title">⚡ Penyebab Utama</div>
+            <ul class="error-causes">
+              <li>Token bot salah atau ada karakter tersembunyi (spasi ekstra)</li>
+              <li>Bot dihapus atau token di-revoke dari @BotFather</li>
+              <li>Token dari environment variable tidak terbaca / tidak di-load</li>
+              <li>Copy-paste token tidak lengkap atau terpotong</li>
+            </ul>
+            <div class="error-fix-title">🛠 Cara Fix</div>
+            <ul class="error-fixes">
+              <li>Buka @BotFather → /mybots → pilih bot → API Token → copy ulang</li>
+              <li>Gunakan <code>token.trim()</code> untuk menghilangkan spasi tersembunyi</li>
+              <li>Jika pakai .env: format benar adalah <code>BOT_TOKEN=123456:ABC...</code></li>
+              <li>Tambahkan validasi: <code>if (!token) process.exit(1)</code></li>
+            </ul>
+          </div>
+          <button class="card-toggle" onclick="toggleCard(this)"><span>Lihat Contoh Kode</span><span class="toggle-icon">▼</span></button>
+          <div class="card-details">
+            <div class="code-block">
+              <div class="code-header"><div class="code-dots"><div class="dot"></div><div class="dot"></div><div class="dot"></div></div><div class="code-lang">JavaScript — NTBA</div></div>
+              <div class="code-content"><span class="code-comment">// ❌ SALAH — Token hardcoded atau kosong</span>
+<span class="code-keyword">const</span> <span class="code-var">bot</span> = <span class="code-keyword">new</span> <span class="code-func">TelegramBot</span>(<span class="code-string">''</span>, { polling: <span class="code-keyword">true</span> });
+
+<span class="code-comment">// ✅ BENAR — Load dari .env, validasi, trim</span>
+<span class="code-func">require</span>(<span class="code-string">'dotenv'</span>).<span class="code-func">config</span>();
+<span class="code-keyword">const</span> <span class="code-var">token</span> = <span class="code-var">process</span>.<span class="code-prop">env</span>.<span class="code-prop">BOT_TOKEN</span>?.<span class="code-func">trim</span>();
+<span class="code-keyword">if</span> (!<span class="code-var">token</span>) {
+  <span class="code-var">console</span>.<span class="code-func">error</span>(<span class="code-string">'❌ BOT_TOKEN tidak ditemukan di .env!'</span>);
+  <span class="code-var">process</span>.<span class="code-func">exit</span>(<span class="code-num">1</span>);
+}
+<span class="code-keyword">const</span> <span class="code-var">bot</span> = <span class="code-keyword">new</span> <span class="code-func">TelegramBot</span>(<span class="code-var">token</span>, { polling: <span class="code-keyword">true</span> });
+<span class="code-var">console</span>.<span class="code-func">log</span>(<span class="code-string">'✅ Bot terhubung!'</span>);</div>
+            </div>
+          </div>
+        </div>
+
+        <div class="error-card severity-critical">
+          <div class="card-header">
+            <div class="error-name">ETELEGRAM: 409 Conflict — Polling Conflict</div>
+            <div class="error-badges"><span class="badge badge-critical">Critical</span><span class="badge badge-runtime">Runtime</span></div>
+          </div>
+          <div class="card-body">
+            <p class="error-desc">Ada dua instance bot dengan token sama yang berjalan bersamaan! Telegram menolak karena tidak bisa melayani dua pendengar sekaligus untuk satu bot.</p>
+            <div class="error-cause-title">⚡ Penyebab</div>
+            <ul class="error-causes">
+              <li>Bot dijalankan dua kali di terminal berbeda atau dua server sekaligus</li>
+              <li>Instance lama belum mati, instance baru langsung jalan</li>
+              <li>Pakai PM2 sekaligus menjalankan manual di terminal</li>
+              <li>Deploy ke server tapi lokal masih jalan</li>
+            </ul>
+            <div class="error-fix-title">🛠 Cara Fix</div>
+            <ul class="error-fixes">
+              <li>Pastikan hanya satu proses aktif: <code>ps aux | grep node</code></li>
+              <li>Jika pakai PM2: <code>pm2 stop all</code> sebelum start ulang</li>
+              <li>Tambahkan delay 2+ detik antara stop dan start</li>
+              <li>Tangkap <code>polling_error</code> dan handle dengan restart aman</li>
+            </ul>
+          </div>
+          <button class="card-toggle" onclick="toggleCard(this)"><span>Lihat Safe Restart</span><span class="toggle-icon">▼</span></button>
+          <div class="card-details">
+            <div class="code-block">
+              <div class="code-header"><div class="code-dots"><div class="dot"></div><div class="dot"></div><div class="dot"></div></div><div class="code-lang">JavaScript</div></div>
+              <div class="code-content"><span class="code-comment">// ✅ Safe restart dengan delay</span>
+<span class="code-var">bot</span>.<span class="code-func">stopPolling</span>()
+  .<span class="code-func">then</span>(() => <span class="code-keyword">new</span> <span class="code-func">Promise</span>(<span class="code-var">r</span> => <span class="code-func">setTimeout</span>(<span class="code-var">r</span>, <span class="code-num">2000</span>)))
+  .<span class="code-func">then</span>(() => <span class="code-var">bot</span>.<span class="code-func">startPolling</span>());
+
+<span class="code-comment">// ✅ Handle polling error</span>
+<span class="code-var">bot</span>.<span class="code-func">on</span>(<span class="code-string">'polling_error'</span>, (<span class="code-var">err</span>) => {
+  <span class="code-keyword">if</span> (<span class="code-var">err</span>.<span class="code-prop">code</span> === <span class="code-string">'ETELEGRAM'</span> && <span class="code-var">err</span>.<span class="code-prop">response</span>?.<span class="code-prop">statusCode</span> === <span class="code-num">409</span>) {
+    <span class="code-var">console</span>.<span class="code-func">error</span>(<span class="code-string">'❌ Ada instance bot lain berjalan! Hentikan dulu.'</span>);
+  }
+});</div>
+            </div>
+          </div>
+        </div>
+
+        <div class="error-card severity-warning">
+          <div class="card-header">
+            <div class="error-name">ETELEGRAM: 429 Too Many Requests</div>
+            <div class="error-badges"><span class="badge badge-warning">Warning</span><span class="badge badge-network">Rate Limit</span></div>
+          </div>
+          <div class="card-body">
+            <p class="error-desc">Bot kamu mengirim terlalu banyak permintaan dalam waktu singkat. Telegram membatasi: maks 30 pesan/detik secara global, 1 pesan/detik ke chat yang sama.</p>
+            <div class="error-cause-title">⚡ Penyebab</div>
+            <ul class="error-causes">
+              <li>Blast/broadcast ke banyak user sekaligus tanpa delay</li>
+              <li>Loop cepat mengirim pesan ke satu chat</li>
+              <li>Tidak membaca nilai <code>retry_after</code> dari response error</li>
+            </ul>
+            <div class="error-fix-title">🛠 Cara Fix</div>
+            <ul class="error-fixes">
+              <li>Tambahkan delay antar pengiriman minimal 1 detik per user</li>
+              <li>Baca <code>retry_after</code> dari error dan tunggu sesuai instruksi Telegram</li>
+              <li>Gunakan queue/antrian untuk mengatur alur pengiriman</li>
+            </ul>
+          </div>
+          <button class="card-toggle" onclick="toggleCard(this)"><span>Lihat Rate Limit Handler</span><span class="toggle-icon">▼</span></button>
+          <div class="card-details">
+            <div class="code-block">
+              <div class="code-header"><div class="code-dots"><div class="dot"></div><div class="dot"></div><div class="dot"></div></div><div class="code-lang">JavaScript — Rate Limit Handler</div></div>
+              <div class="code-content"><span class="code-keyword">async function</span> <span class="code-func">safeSend</span>(<span class="code-var">chatId</span>, <span class="code-var">text</span>, <span class="code-var">retries</span> = <span class="code-num">3</span>) {
+  <span class="code-keyword">try</span> {
+    <span class="code-keyword">return await</span> <span class="code-var">bot</span>.<span class="code-func">sendMessage</span>(<span class="code-var">chatId</span>, <span class="code-var">text</span>);
+  } <span class="code-keyword">catch</span> (<span class="code-var">err</span>) {
+    <span class="code-keyword">if</span> (<span class="code-var">err</span>.<span class="code-prop">response</span>?.<span class="code-prop">statusCode</span> === <span class="code-num">429</span> && <span class="code-var">retries</span> > <span class="code-num">0</span>) {
+      <span class="code-keyword">const</span> <span class="code-var">wait</span> = (<span class="code-var">err</span>.<span class="code-prop">response</span>.<span class="code-prop">body</span>?.<span class="code-prop">parameters</span>?.<span class="code-prop">retry_after</span> || <span class="code-num">5</span>) * <span class="code-num">1000</span>;
+      <span class="code-keyword">await</span> <span class="code-keyword">new</span> <span class="code-func">Promise</span>(<span class="code-var">r</span> => <span class="code-func">setTimeout</span>(<span class="code-var">r</span>, <span class="code-var">wait</span>));
+      <span class="code-keyword">return</span> <span class="code-func">safeSend</span>(<span class="code-var">chatId</span>, <span class="code-var">text</span>, <span class="code-var">retries</span> - <span class="code-num">1</span>);
+    }
+    <span class="code-keyword">throw</span> <span class="code-var">err</span>;
+  }
+}</div>
+            </div>
+          </div>
+        </div>
+
+        <div class="error-card severity-warning">
+          <div class="card-header">
+            <div class="error-name">ETELEGRAM: 400 Bad Request — Berbagai Variasi</div>
+            <div class="error-badges"><span class="badge badge-warning">Warning</span><span class="badge badge-logic">Logic</span></div>
+          </div>
+          <div class="card-body">
+            <p class="error-desc">Permintaan yang dikirim ke API Telegram tidak valid. Ini adalah error 400 paling umum dengan banyak sub-varian yang berbeda makna.</p>
+            <div class="error-cause-title">⚡ Variasi Pesan Error</div>
+            <ul class="error-causes">
+              <li><code>chat not found</code> — chat_id tidak valid, user belum /start bot</li>
+              <li><code>message text is empty</code> — teks pesan kosong atau undefined</li>
+              <li><code>can't parse entities</code> — format HTML/Markdown pesan salah</li>
+              <li><code>message is not modified</code> — edit pesan dengan teks identik</li>
+              <li><code>wrong file identifier</code> — file_id sudah kedaluwarsa</li>
+              <li><code>reply message not found</code> — pesan target sudah dihapus</li>
+              <li><code>BUTTON_URL_INVALID</code> — URL di inline keyboard tidak valid</li>
+            </ul>
+            <div class="error-fix-title">🛠 Cara Fix</div>
+            <ul class="error-fixes">
+              <li>Validasi semua input sebelum kirim: chatId, text, parse_mode</li>
+              <li>Selalu cek <code>if (text?.trim())</code> sebelum kirim pesan</li>
+              <li>Tangkap dan log pesan error lengkap untuk debug lebih detail</li>
+            </ul>
+          </div>
+        </div>
+
+        <div class="error-card severity-info">
+          <div class="card-header">
+            <div class="error-name">ETELEGRAM: 403 Forbidden — Bot Diblokir User</div>
+            <div class="error-badges"><span class="badge badge-info">Info</span><span class="badge badge-network">API</span></div>
+          </div>
+          <div class="card-body">
+            <p class="error-desc">User telah memblokir bot kamu, atau bot dikeluarkan dari grup. Bot tidak bisa mengirim pesan ke user yang sudah memblokir — ini adalah hak user dan harus dihandle dengan elegan.</p>
+            <div class="error-cause-title">⚡ Penyebab</div>
+            <ul class="error-causes">
+              <li>User menekan "Block Bot" di aplikasi Telegram</li>
+              <li>Bot di-kick dari grup atau channel</li>
+              <li>Bot mencoba kirim ke user yang pernah delete chat dengan bot</li>
+            </ul>
+            <div class="error-fix-title">🛠 Cara Fix</div>
+            <ul class="error-fixes">
+              <li>Tangkap error 403 dan hapus user dari database broadcast</li>
+              <li>Jangan retry — kalau sudah 403, user memang tidak mau dihubungi</li>
+              <li>Log jumlah user yang block untuk statistik engagement bot</li>
+            </ul>
+          </div>
+          <button class="card-toggle" onclick="toggleCard(this)"><span>Lihat Cara Handle 403</span><span class="toggle-icon">▼</span></button>
+          <div class="card-details">
+            <div class="code-block">
+              <div class="code-header"><div class="code-dots"><div class="dot"></div><div class="dot"></div><div class="dot"></div></div><div class="code-lang">JavaScript</div></div>
+              <div class="code-content"><span class="code-keyword">async function</span> <span class="code-func">broadcast</span>(<span class="code-var">users</span>, <span class="code-var">msg</span>) {
+  <span class="code-keyword">let</span> <span class="code-var">sent</span> = <span class="code-num">0</span>, <span class="code-var">blocked</span> = <span class="code-num">0</span>;
+  <span class="code-keyword">for</span> (<span class="code-keyword">const</span> <span class="code-var">uid</span> <span class="code-keyword">of</span> <span class="code-var">users</span>) {
+    <span class="code-keyword">try</span> {
+      <span class="code-keyword">await</span> <span class="code-var">bot</span>.<span class="code-func">sendMessage</span>(<span class="code-var">uid</span>, <span class="code-var">msg</span>);
+      <span class="code-var">sent</span>++;
+    } <span class="code-keyword">catch</span> (<span class="code-var">e</span>) {
+      <span class="code-keyword">if</span> (<span class="code-var">e</span>.<span class="code-prop">response</span>?.<span class="code-prop">statusCode</span> === <span class="code-num">403</span>) {
+        <span class="code-var">blocked</span>++;
+        <span class="code-keyword">await</span> <span class="code-func">removeUserFromDB</span>(<span class="code-var">uid</span>); <span class="code-comment">// Hapus dari DB</span>
+      }
+    }
+    <span class="code-keyword">await</span> <span class="code-keyword">new</span> <span class="code-func">Promise</span>(<span class="code-var">r</span> => <span class="code-func">setTimeout</span>(<span class="code-var">r</span>, <span class="code-num">1000</span>));
+  }
+  <span class="code-var">console</span>.<span class="code-func">log</span>(<span class="code-string">`Broadcast: ${sent} terkirim, ${blocked} blokir`</span>);
+}</div>
+            </div>
+          </div>
+        </div>
+
+        <div class="error-card severity-warning">
+          <div class="card-header">
+            <div class="error-name">ETELEGRAM: 404 Not Found</div>
+            <div class="error-badges"><span class="badge badge-warning">Warning</span><span class="badge badge-network">API</span></div>
+          </div>
+          <div class="card-body">
+            <p class="error-desc">Endpoint API yang kamu panggil tidak ditemukan. Biasanya karena nama method salah eja atau menggunakan metode yang sudah deprecated.</p>
+            <div class="error-cause-title">⚡ Penyebab</div>
+            <ul class="error-causes">
+              <li>Nama method Telegram API salah eja (case-sensitive)</li>
+              <li>Menggunakan method yang sudah tidak ada di versi API terbaru</li>
+              <li>URL webhook salah atau endpoint tidak aktif</li>
+            </ul>
+            <div class="error-fix-title">🛠 Cara Fix</div>
+            <ul class="error-fixes">
+              <li>Cek dokumentasi Telegram Bot API resmi di <code>core.telegram.org/bots/api</code></li>
+              <li>Pastikan nama fungsi di library sesuai dengan versi yang digunakan</li>
+            </ul>
+          </div>
+        </div>
+
+      </div>
+    </div>
+
+    <!-- RUNTIME ERRORS -->
+    <div class="error-category">
+      <h3 class="category-title">
+        <div class="category-icon" style="background:rgba(255,61,87,0.1);color:var(--neon-red)">⚠️</div>
+        Runtime &amp; Logic Errors
+      </h3>
+      <div class="error-grid">
+
+        <div class="error-card severity-critical">
+          <div class="card-header">
+            <div class="error-name">Cannot read properties of undefined (reading 'id')</div>
+            <div class="error-badges"><span class="badge badge-critical">Critical</span><span class="badge badge-runtime">Runtime</span></div>
+          </div>
+          <div class="card-body">
+            <p class="error-desc">Kamu mencoba membaca properti dari objek yang undefined. Dalam konteks bot Telegram, ini sangat umum terjadi saat mencoba akses <code>msg.from.id</code> padahal <code>msg.from</code> tidak ada (misal pesan dari channel).</p>
+            <div class="error-cause-title">⚡ Penyebab</div>
+            <ul class="error-causes">
+              <li>Pesan dari channel: <code>msg.from</code> bernilai <code>undefined</code></li>
+              <li>Callback query tanpa data: <code>query.data</code> undefined</li>
+              <li>Inline keyboard ditekan setelah bot restart, data tidak konsisten</li>
+              <li>Akses nested property tanpa pengecekan null/undefined</li>
+            </ul>
+            <div class="error-fix-title">🛠 Cara Fix</div>
+            <ul class="error-fixes">
+              <li>Gunakan optional chaining: <code>msg?.from?.id</code></li>
+              <li>Gunakan nullish coalescing: <code>msg?.from?.id ?? 'unknown'</code></li>
+              <li>Filter pesan channel: <code>if (!msg.from) return;</code></li>
+              <li>Validasi semua field yang mau diakses sebelum digunakan</li>
+            </ul>
+          </div>
+          <button class="card-toggle" onclick="toggleCard(this)"><span>Lihat Pola Aman Akses Property</span><span class="toggle-icon">▼</span></button>
+          <div class="card-details">
+            <div class="code-block">
+              <div class="code-header"><div class="code-dots"><div class="dot"></div><div class="dot"></div><div class="dot"></div></div><div class="code-lang">JavaScript — Safe Access</div></div>
+              <div class="code-content"><span class="code-comment">// ❌ BERBAHAYA — Langsung akses tanpa cek</span>
+<span class="code-var">bot</span>.<span class="code-func">on</span>(<span class="code-string">'message'</span>, (<span class="code-var">msg</span>) => {
+  <span class="code-keyword">const</span> <span class="code-var">userId</span> = <span class="code-var">msg</span>.<span class="code-prop">from</span>.<span class="code-prop">id</span>; <span class="code-comment">// 💥 Error jika msg dari channel</span>
+});
+
+<span class="code-comment">// ✅ AMAN — Gunakan optional chaining</span>
+<span class="code-var">bot</span>.<span class="code-func">on</span>(<span class="code-string">'message'</span>, (<span class="code-var">msg</span>) => {
+  <span class="code-keyword">const</span> <span class="code-var">userId</span> = <span class="code-var">msg</span>?.<span class="code-prop">from</span>?.<span class="code-prop">id</span>;
+  <span class="code-keyword">const</span> <span class="code-var">chatId</span> = <span class="code-var">msg</span>?.<span class="code-prop">chat</span>?.<span class="code-prop">id</span>;
+  <span class="code-keyword">const</span> <span class="code-var">text</span> = <span class="code-var">msg</span>?.<span class="code-prop">text</span> ?? <span class="code-string">''</span>;
+
+  <span class="code-keyword">if</span> (!<span class="code-var">userId</span>) <span class="code-keyword">return</span>; <span class="code-comment">// Abaikan pesan channel/anon</span>
+
+  <span class="code-var">console</span>.<span class="code-func">log</span>(<span class="code-string">`User ${userId} di chat ${chatId}: ${text}`</span>);
+});</div>
+            </div>
+          </div>
+        </div>
+
+        <div class="error-card severity-critical">
+          <div class="card-header">
+            <div class="error-name">UnhandledPromiseRejectionWarning — Bot Crash</div>
+            <div class="error-badges"><span class="badge badge-critical">Critical</span><span class="badge badge-async">Async</span></div>
+          </div>
+          <div class="card-body">
+            <p class="error-desc">Promise yang gagal (rejected) tidak ada yang menangkap. Di Node.js versi baru, ini akan langsung mematikan proses! Sangat berbahaya untuk bot production.</p>
+            <div class="error-cause-title">⚡ Penyebab</div>
+            <ul class="error-causes">
+              <li>Fungsi async di handler bot tanpa <code>try/catch</code></li>
+              <li>API call yang error tidak di-handle</li>
+              <li>Promise chain tanpa <code>.catch()</code></li>
+            </ul>
+            <div class="error-fix-title">🛠 Cara Fix</div>
+            <ul class="error-fixes">
+              <li>Selalu gunakan <code>try/catch</code> di setiap async handler</li>
+              <li>Tambahkan global handler: <code>process.on('unhandledRejection', ...)</code></li>
+              <li>Buat wrapper <code>safeHandler(fn)</code> yang membungkus semua handler</li>
+            </ul>
+          </div>
+          <button class="card-toggle" onclick="toggleCard(this)"><span>Lihat Anti-Crash Pattern</span><span class="toggle-icon">▼</span></button>
+          <div class="card-details">
+            <div class="code-block">
+              <div class="code-header"><div class="code-dots"><div class="dot"></div><div class="dot"></div><div class="dot"></div></div><div class="code-lang">JavaScript — Anti-Crash</div></div>
+              <div class="code-content"><span class="code-comment">// ✅ Global error handler — taruh di awal file</span>
+<span class="code-var">process</span>.<span class="code-func">on</span>(<span class="code-string">'unhandledRejection'</span>, (<span class="code-var">reason</span>, <span class="code-var">promise</span>) => {
+  <span class="code-var">console</span>.<span class="code-func">error</span>(<span class="code-string">'🔥 Unhandled Rejection:'</span>, <span class="code-var">reason</span>);
+  <span class="code-comment">// Jangan process.exit() di sini agar bot tidak mati</span>
+});
+
+<span class="code-var">process</span>.<span class="code-func">on</span>(<span class="code-string">'uncaughtException'</span>, (<span class="code-var">err</span>) => {
+  <span class="code-var">console</span>.<span class="code-func">error</span>(<span class="code-string">'💥 Uncaught Exception:'</span>, <span class="code-var">err</span>);
+});
+
+<span class="code-comment">// ✅ Wrapper aman untuk semua handler</span>
+<span class="code-keyword">const</span> <span class="code-func">safe</span> = (<span class="code-var">fn</span>) => <span class="code-keyword">async</span> (...<span class="code-var">args</span>) => {
+  <span class="code-keyword">try</span> { <span class="code-keyword">await</span> <span class="code-func">fn</span>(...<span class="code-var">args</span>); }
+  <span class="code-keyword">catch</span> (<span class="code-var">e</span>) { <span class="code-var">console</span>.<span class="code-func">error</span>(<span class="code-string">'Handler error:'</span>, <span class="code-var">e</span>.<span class="code-prop">message</span>); }
+};
+
+<span class="code-comment">// Pakai wrapper di semua handler</span>
+<span class="code-var">bot</span>.<span class="code-func">on</span>(<span class="code-string">'message'</span>, <span class="code-func">safe</span>(<span class="code-keyword">async</span> (<span class="code-var">msg</span>) => {
+  <span class="code-comment">// Kode kamu aman di sini</span>
+}));</div>
+            </div>
+          </div>
+        </div>
+
+        <div class="error-card severity-warning">
+          <div class="card-header">
+            <div class="error-name">Bot tidak merespons setelah restart</div>
+            <div class="error-badges"><span class="badge badge-warning">Warning</span><span class="badge badge-logic">Logic</span></div>
+          </div>
+          <div class="card-body">
+            <p class="error-desc">Bot berjalan tapi tidak merespons pesan, terutama setelah restart. Ini biasanya masalah webhook yang masih aktif saat kamu pakai polling, atau sebaliknya.</p>
+            <div class="error-cause-title">⚡ Penyebab</div>
+            <ul class="error-causes">
+              <li>Webhook masih aktif tapi bot dijalankan dengan polling</li>
+              <li>Bot berjalan dengan mode polling tapi webhook belum dihapus</li>
+              <li>getUpdates tidak dieksekusi karena conflict dengan webhook</li>
+            </ul>
+            <div class="error-fix-title">🛠 Cara Fix</div>
+            <ul class="error-fixes">
+              <li>Hapus webhook terlebih dahulu: <code>bot.deleteWebHook()</code> sebelum polling</li>
+              <li>Atau gunakan opsi <code>webHook: false</code> saat init bot</li>
+              <li>Cek status bot via: <code>https://api.telegram.org/bot&lt;TOKEN&gt;/getWebhookInfo</code></li>
+            </ul>
+          </div>
+        </div>
+
+      </div>
+    </div>
+
+  </div><!-- end section-telegram -->
+
+  <!-- ========================================== -->
+  <!-- SECTION: Telegraf -->
+  <!-- ========================================== -->
+  <div class="error-section" id="section-telegraf">
+    <div class="intro-banner">
+      <strong>📦 Telegraf.js</strong> — Framework modern berbasis middleware untuk bot Telegram di Node.js. Menggunakan pola <code>ctx</code> (context) dan <code>next()</code> middleware seperti Express.js.
+    </div>
+
+    <div class="error-category">
+      <h3 class="category-title">
+        <div class="category-icon" style="background:rgba(168,85,247,0.1);color:var(--neon-purple)">🤖</div>
+        Context &amp; Middleware Errors
+      </h3>
+      <div class="error-grid">
+
+        <div class="error-card severity-critical">
+          <div class="card-header">
+            <div class="error-name">Error: Bot token is required</div>
+            <div class="error-badges"><span class="badge badge-critical">Critical</span><span class="badge badge-syntax">Init</span></div>
+          </div>
+          <div class="card-body">
+            <p class="error-desc">Telegraf membutuhkan token bot saat inisialisasi. Jika token tidak diberikan atau undefined, Telegraf langsung melempar error ini sebelum bot bisa berjalan.</p>
+            <div class="error-cause-title">⚡ Penyebab</div>
+            <ul class="error-causes">
+              <li>Token tidak ada di environment variable</li>
+              <li>File <code>.env</code> tidak di-load sebelum <code>new Telegraf()</code></li>
+              <li>Nama variable salah: <code>TELEGRAM_TOKEN</code> vs <code>BOT_TOKEN</code></li>
+            </ul>
+            <div class="error-fix-title">🛠 Cara Fix</div>
+            <ul class="error-fixes">
+              <li>Panggil <code>require('dotenv').config()</code> SEBELUM import Telegraf</li>
+              <li>Validasi token sebelum dipakai: <code>if (!token) throw new Error('...')</code></li>
+              <li>Cek nama variable di file <code>.env</code> sudah konsisten</li>
+            </ul>
+          </div>
+          <button class="card-toggle" onclick="toggleCard(this)"><span>Lihat Setup Telegraf yang Benar</span><span class="toggle-icon">▼</span></button>
+          <div class="card-details">
+            <div class="code-block">
+              <div class="code-header"><div class="code-dots"><div class="dot"></div><div class="dot"></div><div class="dot"></div></div><div class="code-lang">JavaScript — Telegraf Setup</div></div>
+              <div class="code-content"><span class="code-comment">// ✅ Urutan yang benar: dotenv DULU</span>
+<span class="code-func">require</span>(<span class="code-string">'dotenv'</span>).<span class="code-func">config</span>(); <span class="code-comment">// BARIS PERTAMA!</span>
+<span class="code-keyword">const</span> { <span class="code-var">Telegraf</span> } = <span class="code-func">require</span>(<span class="code-string">'telegraf'</span>);
+
+<span class="code-keyword">const</span> <span class="code-var">token</span> = <span class="code-var">process</span>.<span class="code-prop">env</span>.<span class="code-prop">BOT_TOKEN</span>;
+<span class="code-keyword">if</span> (!<span class="code-var">token</span>) <span class="code-keyword">throw new</span> <span class="code-func">Error</span>(<span class="code-string">'BOT_TOKEN wajib diisi di .env!'</span>);
+
+<span class="code-keyword">const</span> <span class="code-var">bot</span> = <span class="code-keyword">new</span> <span class="code-func">Telegraf</span>(<span class="code-var">token</span>);
+<span class="code-var">bot</span>.<span class="code-func">start</span>(<span class="code-var">ctx</span> => <span class="code-var">ctx</span>.<span class="code-func">reply</span>(<span class="code-string">'Halo! 🚀'</span>));
+
+<span class="code-var">bot</span>.<span class="code-func">launch</span>().<span class="code-func">then</span>(() => <span class="code-var">console</span>.<span class="code-func">log</span>(<span class="code-string">'✅ Bot jalan!'</span>));
+<span class="code-var">process</span>.<span class="code-func">once</span>(<span class="code-string">'SIGINT'</span>, () => <span class="code-var">bot</span>.<span class="code-func">stop</span>(<span class="code-string">'SIGINT'</span>));
+<span class="code-var">process</span>.<span class="code-func">once</span>(<span class="code-string">'SIGTERM'</span>, () => <span class="code-var">bot</span>.<span class="code-func">stop</span>(<span class="code-string">'SIGTERM'</span>));</div>
+            </div>
+          </div>
+        </div>
+
+        <div class="error-card severity-critical">
+          <div class="card-header">
+            <div class="error-name">TypeError: ctx.reply is not a function</div>
+            <div class="error-badges"><span class="badge badge-critical">Critical</span><span class="badge badge-runtime">Runtime</span></div>
+          </div>
+          <div class="card-body">
+            <p class="error-desc">Objek <code>ctx</code> tidak memiliki method <code>reply</code>. Terjadi karena tipe update yang kamu tangani tidak mendukung <code>reply</code> langsung, atau ada kesalahan scope.</p>
+            <div class="error-cause-title">⚡ Penyebab</div>
+            <ul class="error-causes">
+              <li><code>ctx.reply()</code> dipanggil di <code>callback_query</code> tanpa <code>answerCbQuery()</code> dulu</li>
+              <li>ctx digunakan di luar scope handler (async race condition)</li>
+              <li>Handler tipe update yang tidak memiliki chat context</li>
+            </ul>
+            <div class="error-fix-title">🛠 Cara Fix</div>
+            <ul class="error-fixes">
+              <li>Gunakan <code>ctx.answerCbQuery()</code> dulu di callback_query handler</li>
+              <li>Gunakan <code>ctx.telegram.sendMessage(ctx.chat.id, ...)</code> sebagai alternatif universal</li>
+              <li>Jangan pass <code>ctx</code> ke fungsi async luar tanpa await</li>
+            </ul>
+          </div>
+        </div>
+
+        <div class="error-card severity-warning">
+          <div class="card-header">
+            <div class="error-name">Middleware next() tidak dipanggil — Bot stuck</div>
+            <div class="error-badges"><span class="badge badge-warning">Warning</span><span class="badge badge-logic">Logic</span></div>
+          </div>
+          <div class="card-body">
+            <p class="error-desc">Middleware yang tidak memanggil <code>next()</code> akan menghentikan rantai pemrosesan. Bot akan berhenti merespons tanpa error yang jelas — sangat sulit di-debug.</p>
+            <div class="error-cause-title">⚡ Penyebab</div>
+            <ul class="error-causes">
+              <li>Lupa panggil <code>return next()</code> di akhir middleware</li>
+              <li>Salah satu branch if/else tidak memanggil <code>next()</code></li>
+              <li>Error di dalam middleware yang mencegah <code>next()</code> tercapai</li>
+            </ul>
+            <div class="error-fix-title">🛠 Cara Fix</div>
+            <ul class="error-fixes">
+              <li>Selalu panggil <code>return next()</code> di akhir SETIAP middleware</li>
+              <li>Pastikan semua branch kondisi memanggil <code>next()</code></li>
+              <li>Gunakan try/catch dan panggil <code>next()</code> di blok finally</li>
+            </ul>
+          </div>
+          <button class="card-toggle" onclick="toggleCard(this)"><span>Lihat Pola Middleware yang Benar</span><span class="toggle-icon">▼</span></button>
+          <div class="card-details">
+            <div class="code-block">
+              <div class="code-header"><div class="code-dots"><div class="dot"></div><div class="dot"></div><div class="dot"></div></div><div class="code-lang">JavaScript — Telegraf Middleware</div></div>
+              <div class="code-content"><span class="code-comment">// ❌ SALAH — next() tidak selalu dipanggil</span>
+<span class="code-var">bot</span>.<span class="code-func">use</span>((<span class="code-var">ctx</span>, <span class="code-var">next</span>) => {
+  <span class="code-keyword">if</span> (<span class="code-var">ctx</span>.<span class="code-prop">from</span>?.<span class="code-prop">is_bot</span>) <span class="code-keyword">return</span>; <span class="code-comment">// ❌ Bot lain stuck di sini</span>
+  <span class="code-comment">// Lupa return next()!</span>
+});
+
+<span class="code-comment">// ✅ BENAR — next() selalu dipanggil</span>
+<span class="code-var">bot</span>.<span class="code-func">use</span>(<span class="code-keyword">async</span> (<span class="code-var">ctx</span>, <span class="code-var">next</span>) => {
+  <span class="code-keyword">if</span> (<span class="code-var">ctx</span>.<span class="code-prop">from</span>?.<span class="code-prop">is_bot</span>) <span class="code-keyword">return next</span>(); <span class="code-comment">// ✅ Skip tapi lanjut</span>
+
+  <span class="code-keyword">const</span> <span class="code-var">start</span> = <span class="code-var">Date</span>.<span class="code-func">now</span>();
+  <span class="code-keyword">await</span> <span class="code-func">next</span>(); <span class="code-comment">// ✅ Lanjut ke middleware berikutnya</span>
+  <span class="code-var">console</span>.<span class="code-func">log</span>(<span class="code-string">`Waktu respons: ${Date.now() - start}ms`</span>);
+});</div>
+            </div>
+          </div>
+        </div>
+
+        <div class="error-card severity-warning">
+          <div class="card-header">
+            <div class="error-name">Scene / Wizard — ctx.scene undefined</div>
+            <div class="error-badges"><span class="badge badge-warning">Warning</span><span class="badge badge-logic">Logic</span></div>
+          </div>
+          <div class="card-body">
+            <p class="error-desc">Kamu mencoba mengakses <code>ctx.scene</code> atau <code>ctx.wizard</code> tapi Stage/Scenes belum diregister sebagai middleware. Fitur Scene hanya tersedia setelah middleware Stage ditambahkan.</p>
+            <div class="error-cause-title">⚡ Penyebab</div>
+            <ul class="error-causes">
+              <li>Lupa <code>bot.use(stage.middleware())</code> setelah membuat Stage</li>
+              <li>Scene diakses sebelum Stage di-register</li>
+              <li>Import dari package yang salah (<code>telegraf/scenes</code>)</li>
+            </ul>
+            <div class="error-fix-title">🛠 Cara Fix</div>
+            <ul class="error-fixes">
+              <li>Pastikan urutan: buat scene → buat stage → <code>bot.use(stage.middleware())</code> → register handler</li>
+              <li>Cek import: <code>const { Scenes, session } = require('telegraf')</code></li>
+            </ul>
+          </div>
+        </div>
+
+      </div>
+    </div>
+  </div><!-- end section-telegraf -->
+
+  <!-- ========================================== -->
+  <!-- SECTION: JavaScript -->
+  <!-- ========================================== -->
+  <div class="error-section" id="section-js">
+    <div class="intro-banner">
+      <strong>🟨 JavaScript</strong> — Bahasa pemrograman dinamis paling populer di dunia. Error JS bisa membingungkan karena bahasa ini sangat fleksibel — tapi justru karena itu, kesalahan kecil bisa menjadi bug besar.
+    </div>
+
+    <div class="error-category">
+      <h3 class="category-title">
+        <div class="category-icon" style="background:rgba(255,224,102,0.1);color:var(--neon-yellow)">🔥</div>
+        TypeError &amp; ReferenceError
+      </h3>
+      <div class="error-grid">
+
+        <div class="error-card severity-critical">
+          <div class="card-header">
+            <div class="error-name">TypeError: Cannot read properties of null / undefined</div>
+            <div class="error-badges"><span class="badge badge-critical">Critical</span><span class="badge badge-runtime">Runtime</span></div>
+          </div>
+          <div class="card-body">
+            <p class="error-desc">Error paling umum di JavaScript. Kamu mencoba mengakses properti atau memanggil method dari nilai yang <code>null</code> atau <code>undefined</code>. Seperti mencari kunci di tas yang tidak ada.</p>
+            <div class="error-cause-title">⚡ Penyebab Umum</div>
+            <ul class="error-causes">
+              <li>DOM element yang tidak ada: <code>document.getElementById('salah').style</code></li>
+              <li>API response yang null: <code>data.user.name</code> saat <code>data.user</code> null</li>
+              <li>Array kosong: <code>arr[0].property</code> saat array kosong</li>
+              <li>Async data belum siap saat komponen render</li>
+            </ul>
+            <div class="error-fix-title">🛠 Cara Fix</div>
+            <ul class="error-fixes">
+              <li>Gunakan optional chaining: <code>obj?.property?.nested</code></li>
+              <li>Gunakan nullish coalescing: <code>obj?.name ?? 'default'</code></li>
+              <li>Guard clause: <code>if (!user) return;</code></li>
+              <li>Untuk DOM: <code>const el = document.getElementById('id'); if (el) el.style...</code></li>
+            </ul>
+          </div>
+          <button class="card-toggle" onclick="toggleCard(this)"><span>Lihat Contoh &amp; Fix</span><span class="toggle-icon">▼</span></button>
+          <div class="card-details">
+            <div class="code-block">
+              <div class="code-header"><div class="code-dots"><div class="dot"></div><div class="dot"></div><div class="dot"></div></div><div class="code-lang">JavaScript</div></div>
+              <div class="code-content"><span class="code-comment">// ❌ BERBAHAYA</span>
+<span class="code-keyword">const</span> <span class="code-var">user</span> = <span class="code-func">getUser</span>(); <span class="code-comment">// Bisa return null</span>
+<span class="code-var">console</span>.<span class="code-func">log</span>(<span class="code-var">user</span>.<span class="code-prop">name</span>); <span class="code-comment">// 💥 Jika user null</span>
+
+<span class="code-comment">// ✅ AMAN — Optional chaining</span>
+<span class="code-keyword">const</span> <span class="code-var">name</span> = <span class="code-var">user</span>?.<span class="code-prop">profile</span>?.<span class="code-prop">name</span> ?? <span class="code-string">'Anonim'</span>;
+
+<span class="code-comment">// ✅ Untuk DOM element</span>
+<span class="code-keyword">const</span> <span class="code-var">btn</span> = <span class="code-var">document</span>.<span class="code-func">getElementById</span>(<span class="code-string">'submitBtn'</span>);
+<span class="code-var">btn</span>?.<span class="code-func">addEventListener</span>(<span class="code-string">'click'</span>, <span class="code-var">handleClick</span>);
+
+<span class="code-comment">// ✅ Untuk async data</span>
+<span class="code-keyword">async function</span> <span class="code-func">loadUser</span>() {
+  <span class="code-keyword">const</span> <span class="code-var">data</span> = <span class="code-keyword">await</span> <span class="code-func">fetchUser</span>();
+  <span class="code-keyword">if</span> (!<span class="code-var">data</span>?.<span class="code-prop">user</span>) <span class="code-keyword">return</span> <span class="code-var">console</span>.<span class="code-func">warn</span>(<span class="code-string">'User tidak ditemukan'</span>);
+  <span class="code-var">console</span>.<span class="code-func">log</span>(<span class="code-var">data</span>.<span class="code-prop">user</span>.<span class="code-prop">name</span>); <span class="code-comment">// Aman karena sudah dicek</span>
+}</div>
+            </div>
+          </div>
+        </div>
+
+        <div class="error-card severity-critical">
+          <div class="card-header">
+            <div class="error-name">ReferenceError: X is not defined</div>
+            <div class="error-badges"><span class="badge badge-critical">Critical</span><span class="badge badge-syntax">Syntax</span></div>
+          </div>
+          <div class="card-body">
+            <p class="error-desc">Variabel atau fungsi yang kamu gunakan belum dideklarasikan di scope yang dapat diakses. JavaScript tidak menemukan identifier ini sama sekali.</p>
+            <div class="error-cause-title">⚡ Penyebab</div>
+            <ul class="error-causes">
+              <li>Typo nama variabel: <code>usser</code> bukan <code>user</code></li>
+              <li>Variabel dideklarasikan di dalam blok/fungsi, dipakai di luar</li>
+              <li>Lupa import module atau script</li>
+              <li>Menggunakan <code>let/const</code> sebelum deklarasi (Temporal Dead Zone)</li>
+              <li>Variabel di file lain tapi tidak di-export/import</li>
+            </ul>
+            <div class="error-fix-title">🛠 Cara Fix</div>
+            <ul class="error-fixes">
+              <li>Cek ejaan: JavaScript case-sensitive (<code>myVar</code> ≠ <code>myvar</code>)</li>
+              <li>Pindahkan deklarasi ke scope yang tepat</li>
+              <li>Tambahkan import yang diperlukan di atas file</li>
+              <li>Gunakan <code>typeof x !== 'undefined'</code> untuk cek aman</li>
+            </ul>
+          </div>
+        </div>
+
+        <div class="error-card severity-warning">
+          <div class="card-header">
+            <div class="error-name">TypeError: X is not a function</div>
+            <div class="error-badges"><span class="badge badge-warning">Warning</span><span class="badge badge-runtime">Runtime</span></div>
+          </div>
+          <div class="card-body">
+            <p class="error-desc">Kamu mencoba memanggil sesuatu sebagai fungsi, padahal ia bukan fungsi. Bisa karena variabel, undefined, atau tipe data yang salah.</p>
+            <div class="error-cause-title">⚡ Penyebab</div>
+            <ul class="error-causes">
+              <li>Overwrite nama fungsi dengan variabel biasa: <code>const console = 'log';</code></li>
+              <li>Method tidak ada di objek: <code>[].push</code> ada, tapi <code>{}.push</code> tidak</li>
+              <li>Import yang gagal: module null, lalu dipanggil sebagai fungsi</li>
+              <li>Callback yang diteruskan bukan fungsi</li>
+            </ul>
+            <div class="error-fix-title">🛠 Cara Fix</div>
+            <ul class="error-fixes">
+              <li>Cek tipe sebelum panggil: <code>if (typeof fn === 'function') fn()</code></li>
+              <li>Pastikan tidak ada variabel yang menimpa nama fungsi bawaan</li>
+              <li>Validasi parameter callback: <code>if (!callback || typeof callback !== 'function') throw</code></li>
+            </ul>
+          </div>
+        </div>
+
+      </div>
+    </div>
+
+    <div class="error-category">
+      <h3 class="category-title">
+        <div class="category-icon" style="background:rgba(0,229,255,0.1);color:var(--neon-cyan)">⚡</div>
+        Async / Promise / Scope Errors
+      </h3>
+      <div class="error-grid">
+
+        <div class="error-card severity-critical">
+          <div class="card-header">
+            <div class="error-name">SyntaxError: await is only valid in async functions</div>
+            <div class="error-badges"><span class="badge badge-critical">Critical</span><span class="badge badge-syntax">Syntax</span><span class="badge badge-async">Async</span></div>
+          </div>
+          <div class="card-body">
+            <p class="error-desc">Keyword <code>await</code> hanya bisa digunakan di dalam fungsi yang dideklarasikan dengan <code>async</code>. Menggunakannya di luar fungsi async akan selalu gagal.</p>
+            <div class="error-cause-title">⚡ Penyebab</div>
+            <ul class="error-causes">
+              <li>Menggunakan <code>await</code> di top-level tanpa top-level await support</li>
+              <li>Callback biasa (bukan async) di dalam fungsi async parent</li>
+              <li>Lupa tambahkan <code>async</code> sebelum <code>function</code></li>
+            </ul>
+            <div class="error-fix-title">🛠 Cara Fix</div>
+            <ul class="error-fixes">
+              <li>Tambahkan <code>async</code> sebelum fungsi: <code>async function myFn()</code></li>
+              <li>Untuk callback: <code>arr.forEach(async (item) => { await ... })</code></li>
+              <li>Untuk top-level: bungkus dalam IIFE async: <code>(async () => { await ... })()</code></li>
+            </ul>
+          </div>
+        </div>
+
+        <div class="error-card severity-warning">
+          <div class="card-header">
+            <div class="error-name">Promise tidak ditunggu — Race Condition</div>
+            <div class="error-badges"><span class="badge badge-warning">Warning</span><span class="badge badge-async">Async</span><span class="badge badge-logic">Logic</span></div>
+          </div>
+          <div class="card-body">
+            <p class="error-desc">Melupakan <code>await</code> tidak menyebabkan error sintaks, tapi menyebabkan bug logika yang berbahaya: kode lanjut berjalan sebelum Promise selesai, sehingga data belum siap.</p>
+            <div class="error-cause-title">⚡ Penyebab</div>
+            <ul class="error-causes">
+              <li>Lupa <code>await</code> saat memanggil fungsi async: <code>const data = fetchData()</code></li>
+              <li>Menggunakan <code>.forEach()</code> dengan async callback — tidak menunggu!</li>
+              <li>Operasi database atau file I/O yang tidak di-await</li>
+            </ul>
+            <div class="error-fix-title">🛠 Cara Fix</div>
+            <ul class="error-fixes">
+              <li>Selalu tambahkan <code>await</code>: <code>const data = await fetchData()</code></li>
+              <li>Ganti <code>forEach</code> dengan <code>for...of</code> untuk async: <code>for (const item of arr)</code></li>
+              <li>Untuk parallel: gunakan <code>await Promise.all([...])</code></li>
+            </ul>
+          </div>
+        </div>
+
+        <div class="error-card severity-warning">
+          <div class="card-header">
+            <div class="error-name">Closure — Variable tidak sesuai harapan</div>
+            <div class="error-badges"><span class="badge badge-warning">Warning</span><span class="badge badge-logic">Logic</span></div>
+          </div>
+          <div class="card-body">
+            <p class="error-desc">Loop dengan <code>var</code> dan callback async menghasilkan nilai yang tidak terduga karena semua iterasi berbagi referensi variabel yang sama (bukan salinan nilai).</p>
+            <div class="error-cause-title">⚡ Contoh Klasik</div>
+            <ul class="error-causes">
+              <li>Loop dengan <code>var i</code> lalu callback: semua print nilai terakhir <code>i</code></li>
+              <li>Event handler di dalam loop berbagi variabel</li>
+            </ul>
+            <div class="error-fix-title">🛠 Cara Fix</div>
+            <ul class="error-fixes">
+              <li>Ganti <code>var</code> dengan <code>let</code> — buat scope baru tiap iterasi</li>
+              <li>Atau bungkus dalam IIFE: <code>(function(i) { setTimeout(..., i) })(i)</code></li>
+            </ul>
+          </div>
+          <button class="card-toggle" onclick="toggleCard(this)"><span>Lihat Perbedaan var vs let di Loop</span><span class="toggle-icon">▼</span></button>
+          <div class="card-details">
+            <div class="code-block">
+              <div class="code-header"><div class="code-dots"><div class="dot"></div><div class="dot"></div><div class="dot"></div></div><div class="code-lang">JavaScript — Closure Bug</div></div>
+              <div class="code-content"><span class="code-comment">// ❌ var — semua print angka 5</span>
+<span class="code-keyword">for</span> (<span class="code-keyword">var</span> <span class="code-var">i</span> = <span class="code-num">0</span>; <span class="code-var">i</span> < <span class="code-num">5</span>; <span class="code-var">i</span>++) {
+  <span class="code-func">setTimeout</span>(() => <span class="code-var">console</span>.<span class="code-func">log</span>(<span class="code-var">i</span>), <span class="code-num">100</span>); <span class="code-comment">// Semua print 5!</span>
+}
+
+<span class="code-comment">// ✅ let — tiap iterasi punya scope sendiri</span>
+<span class="code-keyword">for</span> (<span class="code-keyword">let</span> <span class="code-var">i</span> = <span class="code-num">0</span>; <span class="code-var">i</span> < <span class="code-num">5</span>; <span class="code-var">i</span>++) {
+  <span class="code-func">setTimeout</span>(() => <span class="code-var">console</span>.<span class="code-func">log</span>(<span class="code-var">i</span>), <span class="code-num">100</span>); <span class="code-comment">// Print 0,1,2,3,4 ✅</span>
+}</div>
+            </div>
+          </div>
+        </div>
+
+        <div class="error-card severity-info">
+          <div class="card-header">
+            <div class="error-name">JSON.parse() — SyntaxError: Unexpected token</div>
+            <div class="error-badges"><span class="badge badge-info">Info</span><span class="badge badge-runtime">Runtime</span></div>
+          </div>
+          <div class="card-body">
+            <p class="error-desc">String yang dicoba di-parse bukan JSON yang valid. Sangat umum saat menerima response dari API yang bermasalah atau membaca file yang rusak.</p>
+            <div class="error-cause-title">⚡ Penyebab</div>
+            <ul class="error-causes">
+              <li>API mengembalikan HTML (halaman error) bukan JSON</li>
+              <li>Response terpotong atau tidak lengkap</li>
+              <li>Single quote di JSON: <code>{'key': 'val'}</code> — JSON hanya kenal double quote</li>
+              <li>Trailing comma: <code>{"a": 1,}</code> tidak valid di JSON</li>
+            </ul>
+            <div class="error-fix-title">🛠 Cara Fix</div>
+            <ul class="error-fixes">
+              <li>Selalu bungkus <code>JSON.parse()</code> dalam try/catch</li>
+              <li>Buat helper: <code>function safeParseJSON(str, fallback = null)</code></li>
+              <li>Log response mentah sebelum parse untuk debug</li>
+            </ul>
+          </div>
+        </div>
+
+      </div>
+    </div>
+  </div><!-- end section-js -->
+
+  <!-- ========================================== -->
+  <!-- SECTION: Node.js -->
+  <!-- ========================================== -->
+  <div class="error-section" id="section-nodejs">
+    <div class="intro-banner">
+      <strong>🟩 Node.js</strong> — Runtime JavaScript di sisi server. Error di Node.js sering berhubungan dengan sistem file, modul, jaringan, dan manajemen proses.
+    </div>
+
+    <div class="error-category">
+      <h3 class="category-title">
+        <div class="category-icon" style="background:rgba(0,255,148,0.1);color:var(--neon-green)">📦</div>
+        Module &amp; Import Errors
+      </h3>
+      <div class="error-grid">
+
+        <div class="error-card severity-critical">
+          <div class="card-header">
+            <div class="error-name">Error: Cannot find module 'X'</div>
+            <div class="error-badges"><span class="badge badge-critical">Critical</span><span class="badge badge-syntax">Module</span></div>
+          </div>
+          <div class="card-body">
+            <p class="error-desc">Node.js tidak bisa menemukan module yang di-require/import. Entah belum diinstall, nama salah, atau path relatif yang keliru.</p>
+            <div class="error-cause-title">⚡ Penyebab</div>
+            <ul class="error-causes">
+              <li>Package belum diinstall: lupa <code>npm install nama-package</code></li>
+              <li>Nama module salah eja (case-sensitive di Linux/Mac)</li>
+              <li>Path relatif salah: <code>./utils</code> vs <code>../utils</code></li>
+              <li>Package ada di <code>devDependencies</code> tapi dipakai di production</li>
+              <li>File dihapus atau dipindah tapi import belum diupdate</li>
+            </ul>
+            <div class="error-fix-title">🛠 Cara Fix</div>
+            <ul class="error-fixes">
+              <li>Install package: <code>npm install nama-package</code></li>
+              <li>Cek <code>node_modules/</code> sudah ada: jalankan <code>npm install</code></li>
+              <li>Verifikasi path dengan <code>ls</code> atau file explorer</li>
+              <li>Untuk production: pindahkan ke <code>dependencies</code>, bukan <code>devDependencies</code></li>
+            </ul>
+          </div>
+        </div>
+
+        <div class="error-card severity-critical">
+          <div class="card-header">
+            <div class="error-name">ERR_REQUIRE_ESM — require() of ES Module</div>
+            <div class="error-badges"><span class="badge badge-critical">Critical</span><span class="badge badge-syntax">Module</span></div>
+          </div>
+          <div class="card-body">
+            <p class="error-desc">Kamu mencoba <code>require()</code> sebuah package yang sudah bermigrasi ke ES Module (ESM). Package modern seperti <code>node-fetch v3</code>, <code>chalk v5</code>, <code>got v12</code> hanya bisa diimport dengan <code>import</code>.</p>
+            <div class="error-cause-title">⚡ Penyebab</div>
+            <ul class="error-causes">
+              <li>Upgrade package ke versi ESM-only tapi kode masih pakai <code>require()</code></li>
+              <li>Project CommonJS (<code>.js</code>) mencoba require ESM package</li>
+            </ul>
+            <div class="error-fix-title">🛠 Cara Fix</div>
+            <ul class="error-fixes">
+              <li><strong>Opsi 1:</strong> Downgrade ke versi CJS — misal <code>node-fetch@2</code>, <code>chalk@4</code></li>
+              <li><strong>Opsi 2:</strong> Konversi project ke ESM: tambah <code>"type": "module"</code> di package.json</li>
+              <li><strong>Opsi 3:</strong> Gunakan dynamic import: <code>const mod = await import('module')</code></li>
+            </ul>
+          </div>
+        </div>
+
+        <div class="error-card severity-warning">
+          <div class="card-header">
+            <div class="error-name">ENOENT: no such file or directory</div>
+            <div class="error-badges"><span class="badge badge-warning">Warning</span><span class="badge badge-runtime">I/O</span></div>
+          </div>
+          <div class="card-body">
+            <p class="error-desc">Node.js mencoba membaca/menulis file yang tidak ada. Error file system paling umum di Node.js.</p>
+            <div class="error-cause-title">⚡ Penyebab</div>
+            <ul class="error-causes">
+              <li>Path file salah atau typo</li>
+              <li>File belum dibuat saat pertama kali dibaca</li>
+              <li>Direktori parent tidak ada saat mencoba menulis file</li>
+              <li>Working directory berbeda dari yang diharapkan</li>
+            </ul>
+            <div class="error-fix-title">🛠 Cara Fix</div>
+            <ul class="error-fixes">
+              <li>Gunakan <code>path.join(__dirname, 'file.json')</code> untuk path absolut</li>
+              <li>Cek eksistensi dulu: <code>fs.existsSync(path)</code></li>
+              <li>Buat direktori otomatis: <code>fs.mkdirSync(dir, { recursive: true })</code></li>
+              <li>Log <code>process.cwd()</code> untuk cek working directory saat ini</li>
+            </ul>
+          </div>
+          <button class="card-toggle" onclick="toggleCard(this)"><span>Lihat Safe File Operations</span><span class="toggle-icon">▼</span></button>
+          <div class="card-details">
+            <div class="code-block">
+              <div class="code-header"><div class="code-dots"><div class="dot"></div><div class="dot"></div><div class="dot"></div></div><div class="code-lang">Node.js — File I/O Aman</div></div>
+              <div class="code-content"><span class="code-keyword">const</span> <span class="code-var">fs</span> = <span class="code-func">require</span>(<span class="code-string">'fs'</span>);
+<span class="code-keyword">const</span> <span class="code-var">path</span> = <span class="code-func">require</span>(<span class="code-string">'path'</span>);
+
+<span class="code-comment">// ✅ Path absolut — selalu aman</span>
+<span class="code-keyword">const</span> <span class="code-var">dataPath</span> = <span class="code-var">path</span>.<span class="code-func">join</span>(<span class="code-var">__dirname</span>, <span class="code-string">'data'</span>, <span class="code-string">'users.json'</span>);
+
+<span class="code-comment">// ✅ Read dengan fallback</span>
+<span class="code-keyword">function</span> <span class="code-func">readJSON</span>(<span class="code-var">filePath</span>, <span class="code-var">fallback</span> = {}) {
+  <span class="code-keyword">try</span> {
+    <span class="code-keyword">if</span> (!<span class="code-var">fs</span>.<span class="code-func">existsSync</span>(<span class="code-var">filePath</span>)) <span class="code-keyword">return</span> <span class="code-var">fallback</span>;
+    <span class="code-keyword">return</span> <span class="code-var">JSON</span>.<span class="code-func">parse</span>(<span class="code-var">fs</span>.<span class="code-func">readFileSync</span>(<span class="code-var">filePath</span>, <span class="code-string">'utf8'</span>));
+  } <span class="code-keyword">catch</span> { <span class="code-keyword">return</span> <span class="code-var">fallback</span>; }
+}
+
+<span class="code-comment">// ✅ Write dengan pastikan direktori ada</span>
+<span class="code-keyword">function</span> <span class="code-func">writeJSON</span>(<span class="code-var">filePath</span>, <span class="code-var">data</span>) {
+  <span class="code-var">fs</span>.<span class="code-func">mkdirSync</span>(<span class="code-var">path</span>.<span class="code-func">dirname</span>(<span class="code-var">filePath</span>), { recursive: <span class="code-keyword">true</span> });
+  <span class="code-var">fs</span>.<span class="code-func">writeFileSync</span>(<span class="code-var">filePath</span>, <span class="code-var">JSON</span>.<span class="code-func">stringify</span>(<span class="code-var">data</span>, <span class="code-keyword">null</span>, <span class="code-num">2</span>));
+}</div>
+            </div>
+          </div>
+        </div>
+
+        <div class="error-card severity-warning">
+          <div class="card-header">
+            <div class="error-name">EADDRINUSE: address already in use :::3000</div>
+            <div class="error-badges"><span class="badge badge-warning">Warning</span><span class="badge badge-network">Network</span></div>
+          </div>
+          <div class="card-body">
+            <p class="error-desc">Port yang ingin kamu gunakan sudah dipakai oleh proses lain. Server tidak bisa berjalan di port yang sudah terpakai.</p>
+            <div class="error-cause-title">⚡ Penyebab</div>
+            <ul class="error-causes">
+              <li>Instance server sebelumnya belum dimatikan</li>
+              <li>Proses lain memakai port yang sama (mis: port 3000 untuk dev server lain)</li>
+              <li>Server crash tapi port masih di-hold oleh OS</li>
+            </ul>
+            <div class="error-fix-title">🛠 Cara Fix</div>
+            <ul class="error-fixes">
+              <li>Cari proses di port: <code>lsof -i :3000</code> lalu <code>kill -9 &lt;PID&gt;</code></li>
+              <li>Di Windows: <code>netstat -ano | findstr :3000</code> lalu <code>taskkill /PID X /F</code></li>
+              <li>Gunakan port lain atau tambahkan fallback: <code>PORT = process.env.PORT || 3001</code></li>
+            </ul>
+          </div>
+        </div>
+
+      </div>
+    </div>
+  </div><!-- end section-nodejs -->
+
+  <!-- ========================================== -->
+  <!-- SECTION: Python -->
+  <!-- ========================================== -->
+  <div class="error-section" id="section-python">
+    <div class="intro-banner">
+      <strong>🐍 Python</strong> — Bahasa yang mudah dibaca tapi penuh dengan gotcha yang bisa mengejutkan pemula. Error Python biasanya informatif tapi perlu dipahami artinya.
+    </div>
+
+    <div class="error-category">
+      <h3 class="category-title">
+        <div class="category-icon" style="background:rgba(79,195,247,0.1);color:#4fc3f7">🐍</div>
+        Common Python Errors
+      </h3>
+      <div class="error-grid">
+
+        <div class="error-card severity-critical">
+          <div class="card-header">
+            <div class="error-name">IndentationError: expected an indented block</div>
+            <div class="error-badges"><span class="badge badge-critical">Critical</span><span class="badge badge-syntax">Syntax</span></div>
+          </div>
+          <div class="card-body">
+            <p class="error-desc">Python menggunakan indentasi sebagai struktur blok, bukan kurung kurawal. Error ini berarti Python mengharapkan blok kode yang diindentasi tapi tidak menemukannya.</p>
+            <div class="error-cause-title">⚡ Penyebab</div>
+            <ul class="error-causes">
+              <li>Badan fungsi/class/if kosong: harus ada minimal <code>pass</code></li>
+              <li>Campur tab dan spasi untuk indentasi</li>
+              <li>Indentasi tidak konsisten (2 spasi vs 4 spasi)</li>
+              <li>Lupa indent setelah tanda titik dua <code>:</code></li>
+            </ul>
+            <div class="error-fix-title">🛠 Cara Fix</div>
+            <ul class="error-fixes">
+              <li>Gunakan <strong>4 spasi</strong> konsisten untuk indentasi (standar PEP8)</li>
+              <li>Untuk blok kosong: gunakan <code>pass</code> sebagai placeholder</li>
+              <li>Set editor untuk konversi tab → 4 spasi otomatis</li>
+              <li>Jalankan: <code>python -tt file.py</code> untuk deteksi masalah tab/spasi</li>
+            </ul>
+          </div>
+          <button class="card-toggle" onclick="toggleCard(this)"><span>Lihat Contoh Indentasi Benar</span><span class="toggle-icon">▼</span></button>
+          <div class="card-details">
+            <div class="code-block">
+              <div class="code-header"><div class="code-dots"><div class="dot"></div><div class="dot"></div><div class="dot"></div></div><div class="code-lang">Python</div></div>
+              <div class="code-content"><span class="code-comment"># ❌ SALAH — blok kosong</span>
+<span class="code-keyword">def</span> <span class="code-func">my_function</span>():
+<span class="code-comment">    # IndentationError!</span>
+
+<span class="code-comment"># ✅ BENAR — gunakan pass</span>
+<span class="code-keyword">def</span> <span class="code-func">my_function</span>():
+    <span class="code-keyword">pass</span>  <span class="code-comment"># Placeholder aman</span>
+
+<span class="code-comment"># ✅ Indentasi konsisten 4 spasi</span>
+<span class="code-keyword">def</span> <span class="code-func">greet</span>(<span class="code-var">name</span>):
+    <span class="code-keyword">if</span> <span class="code-var">name</span>:
+        <span class="code-keyword">return</span> <span class="code-string">f"Halo, {name}!"</span>
+    <span class="code-keyword">else</span>:
+        <span class="code-keyword">return</span> <span class="code-string">"Halo, Anonim!"</span></div>
+            </div>
+          </div>
+        </div>
+
+        <div class="error-card severity-critical">
+          <div class="card-header">
+            <div class="error-name">NameError: name 'X' is not defined</div>
+            <div class="error-badges"><span class="badge badge-critical">Critical</span><span class="badge badge-runtime">Runtime</span></div>
+          </div>
+          <div class="card-body">
+            <p class="error-desc">Python tidak bisa menemukan variabel, fungsi, atau class dengan nama ini di scope saat ini. Ekuivalen dengan <code>ReferenceError</code> di JavaScript.</p>
+            <div class="error-cause-title">⚡ Penyebab</div>
+            <ul class="error-causes">
+              <li>Typo nama variabel (Python case-sensitive)</li>
+              <li>Variabel digunakan sebelum dideklarasikan</li>
+              <li>Variabel lokal di fungsi tidak bisa diakses dari luar</li>
+              <li>Lupa import: <code>from math import sqrt</code></li>
+            </ul>
+            <div class="error-fix-title">🛠 Cara Fix</div>
+            <ul class="error-fixes">
+              <li>Periksa ejaan dan case (huruf besar/kecil)</li>
+              <li>Pastikan variabel dideklarasikan sebelum digunakan</li>
+              <li>Gunakan <code>global x</code> di dalam fungsi jika harus akses variabel global</li>
+              <li>Tambahkan import yang diperlukan di atas file</li>
+            </ul>
+          </div>
+        </div>
+
+        <div class="error-card severity-warning">
+          <div class="card-header">
+            <div class="error-name">TypeError: unsupported operand type(s)</div>
+            <div class="error-badges"><span class="badge badge-warning">Warning</span><span class="badge badge-runtime">Runtime</span></div>
+          </div>
+          <div class="card-body">
+            <p class="error-desc">Kamu mencoba melakukan operasi (seperti penjumlahan, perbandingan) antara tipe data yang tidak kompatibel. Python tidak melakukan implicit type conversion seperti JavaScript.</p>
+            <div class="error-cause-title">⚡ Contoh Penyebab</div>
+            <ul class="error-causes">
+              <li><code>"5" + 3</code> → Error! Python tidak auto-convert string ke int</li>
+              <li><code>None + 1</code> → Error! None tidak bisa dijumlahkan</li>
+              <li>Input dari user selalu string: <code>age = input("Umur: ")</code> → string</li>
+            </ul>
+            <div class="error-fix-title">🛠 Cara Fix</div>
+            <ul class="error-fixes">
+              <li>Konversi eksplisit: <code>int("5") + 3</code> → 8</li>
+              <li>Untuk input: <code>age = int(input("Umur: "))</code></li>
+              <li>Gunakan <code>isinstance()</code> untuk cek tipe sebelum operasi</li>
+            </ul>
+          </div>
+        </div>
+
+        <div class="error-card severity-warning">
+          <div class="card-header">
+            <div class="error-name">IndexError: list index out of range</div>
+            <div class="error-badges"><span class="badge badge-warning">Warning</span><span class="badge badge-runtime">Runtime</span></div>
+          </div>
+          <div class="card-body">
+            <p class="error-desc">Kamu mencoba mengakses index yang tidak ada di list/tuple. Index Python dimulai dari 0, dan index negatif mengakses dari belakang.</p>
+            <div class="error-cause-title">⚡ Penyebab</div>
+            <ul class="error-causes">
+              <li>List berisi 3 elemen, kamu akses index 3 (seharusnya 0-2)</li>
+              <li>List kosong: <code>my_list[0]</code> pada list kosong</li>
+              <li>Loop dengan range yang lebih besar dari ukuran list</li>
+            </ul>
+            <div class="error-fix-title">🛠 Cara Fix</div>
+            <ul class="error-fixes">
+              <li>Cek panjang dulu: <code>if i < len(my_list):</code></li>
+              <li>Gunakan <code>.get()</code> untuk dict, atau <code>next(iter(lst), None)</code> untuk list</li>
+              <li>Gunakan <code>try/except IndexError</code> untuk kasus yang fleksibel</li>
+            </ul>
+          </div>
+        </div>
+
+        <div class="error-card severity-warning">
+          <div class="card-header">
+            <div class="error-name">KeyError: 'key' — Dictionary Key Tidak Ada</div>
+            <div class="error-badges"><span class="badge badge-warning">Warning</span><span class="badge badge-runtime">Runtime</span></div>
+          </div>
+          <div class="card-body">
+            <p class="error-desc">Kamu mencoba mengakses key di dictionary yang tidak ada. Python langsung melempar error, berbeda dengan JavaScript yang mengembalikan <code>undefined</code>.</p>
+            <div class="error-cause-title">⚡ Penyebab</div>
+            <ul class="error-causes">
+              <li>Key typo: <code>data['useer']</code> bukan <code>data['user']</code></li>
+              <li>Data dari API tidak selalu memiliki key yang diharapkan</li>
+              <li>Key dihapus sebelumnya</li>
+            </ul>
+            <div class="error-fix-title">🛠 Cara Fix</div>
+            <ul class="error-fixes">
+              <li>Gunakan <code>.get()</code> dengan fallback: <code>data.get('key', 'default')</code></li>
+              <li>Cek dengan <code>if 'key' in data:</code> sebelum akses</li>
+              <li>Gunakan <code>dict.setdefault('key', default)</code></li>
+            </ul>
+          </div>
+        </div>
+
+        <div class="error-card severity-info">
+          <div class="card-header">
+            <div class="error-name">ModuleNotFoundError: No module named 'X'</div>
+            <div class="error-badges"><span class="badge badge-info">Info</span><span class="badge badge-syntax">Import</span></div>
+          </div>
+          <div class="card-body">
+            <p class="error-desc">Python tidak bisa menemukan module yang di-import. Biasanya belum diinstall atau menggunakan virtual environment yang salah.</p>
+            <div class="error-cause-title">⚡ Penyebab</div>
+            <ul class="error-causes">
+              <li>Package belum diinstall: <code>pip install nama-package</code></li>
+              <li>Install di Python global tapi running di virtual environment</li>
+              <li>Nama import berbeda dari nama package: install <code>Pillow</code>, import <code>PIL</code></li>
+              <li>Python versi berbeda: install di Python 3.9 tapi run dengan Python 3.11</li>
+            </ul>
+            <div class="error-fix-title">🛠 Cara Fix</div>
+            <ul class="error-fixes">
+              <li>Install: <code>pip install nama-package</code> atau <code>pip3 install</code></li>
+              <li>Aktifkan venv: <code>source venv/bin/activate</code> (Linux/Mac)</li>
+              <li>Verifikasi: <code>pip list | grep nama-package</code></li>
+              <li>Gunakan <code>python -m pip install</code> untuk pastikan installer yang tepat</li>
+            </ul>
+          </div>
+        </div>
+
+        <div class="error-card severity-critical">
+          <div class="card-header">
+            <div class="error-name">RecursionError: maximum recursion depth exceeded</div>
+            <div class="error-badges"><span class="badge badge-critical">Critical</span><span class="badge badge-runtime">Runtime</span></div>
+          </div>
+          <div class="card-body">
+            <p class="error-desc">Fungsi rekursif memanggil dirinya sendiri terlalu banyak tanpa mencapai base case. Python punya batas rekursi default sekitar 1000 level.</p>
+            <div class="error-cause-title">⚡ Penyebab</div>
+            <ul class="error-causes">
+              <li>Base case tidak pernah tercapai — rekursi tak terbatas</li>
+              <li>Data terlalu besar untuk pendekatan rekursif</li>
+              <li>Dua fungsi saling memanggil satu sama lain (mutual recursion)</li>
+            </ul>
+            <div class="error-fix-title">🛠 Cara Fix</div>
+            <ul class="error-fixes">
+              <li>Pastikan ada base case yang pasti tercapai</li>
+              <li>Konversi ke iteratif (loop) untuk dataset besar</li>
+              <li>Naikkan limit darurat: <code>sys.setrecursionlimit(5000)</code> (sementara!)</li>
+              <li>Gunakan memoization/caching: <code>@functools.lru_cache</code></li>
+            </ul>
+          </div>
+        </div>
+
+      </div>
+    </div>
+  </div><!-- end section-python -->
+
+  <!-- ========================================== -->
+  <!-- SECTION: HTML -->
+  <!-- ========================================== -->
+  <div class="error-section" id="section-html">
+    <div class="intro-banner">
+      <strong>🟠 HTML</strong> — Bahasa markup fondasi web. Browser sangat toleran terhadap HTML yang salah (biasanya mencoba "fix" otomatis), tapi ini justru menyebabkan rendering yang tidak terduga dan bug yang sulit dilacak.
+    </div>
+
+    <div class="error-category">
+      <h3 class="category-title">
+        <div class="category-icon" style="background:rgba(255,112,67,0.1);color:var(--neon-orange)">🌐</div>
+        Structure &amp; Semantic Errors
+      </h3>
+      <div class="error-grid">
+
+        <div class="error-card severity-warning">
+          <div class="card-header">
+            <div class="error-name">Tag HTML tidak ditutup / salah nested</div>
+            <div class="error-badges"><span class="badge badge-warning">Warning</span><span class="badge badge-syntax">Syntax</span></div>
+          </div>
+          <div class="card-body">
+            <p class="error-desc">Tag yang tidak ditutup atau urutan nesting yang salah. Browser mencoba memperbaiki ini sendiri tapi hasilnya bisa sangat berbeda dari yang kamu harapkan.</p>
+            <div class="error-cause-title">⚡ Penyebab</div>
+            <ul class="error-causes">
+              <li>Lupa tutup tag: <code>&lt;div&gt;&lt;p&gt;Teks&lt;/div&gt;</code> — <code>&lt;/p&gt;</code> terlewat</li>
+              <li>Urutan penutup salah: <code>&lt;div&gt;&lt;span&gt;&lt;/div&gt;&lt;/span&gt;</code></li>
+              <li>Self-closing tag tidak ditutup: <code>&lt;img&gt;</code> di XHTML harus <code>&lt;img /&gt;</code></li>
+            </ul>
+            <div class="error-fix-title">🛠 Cara Fix</div>
+            <ul class="error-fixes">
+              <li>Gunakan validator HTML: <code>validator.w3.org</code></li>
+              <li>Gunakan extension formatter di VS Code (Prettier, HTMLHint)</li>
+              <li>Indentasi kode HTML dengan konsisten untuk melihat nesting</li>
+            </ul>
+          </div>
+          <button class="card-toggle" onclick="toggleCard(this)"><span>Lihat Contoh HTML Valid vs Invalid</span><span class="toggle-icon">▼</span></button>
+          <div class="card-details">
+            <div class="code-block">
+              <div class="code-header"><div class="code-dots"><div class="dot"></div><div class="dot"></div><div class="dot"></div></div><div class="code-lang">HTML</div></div>
+              <div class="code-content"><span class="code-comment">&lt;!-- ❌ SALAH — nesting tidak benar --&gt;</span>
+&lt;<span class="code-keyword">div</span>&gt;
+  &lt;<span class="code-keyword">p</span>&gt;Teks
+  &lt;<span class="code-keyword">strong</span>&gt;Tebal&lt;/<span class="code-keyword">p</span>&gt;  <span class="code-comment">&lt;!-- strong belum ditutup --&gt;</span>
+&lt;/<span class="code-keyword">div</span>&gt;
+
+<span class="code-comment">&lt;!-- ✅ BENAR — nesting rapi --&gt;</span>
+&lt;<span class="code-keyword">div</span>&gt;
+  &lt;<span class="code-keyword">p</span>&gt;Teks &lt;<span class="code-keyword">strong</span>&gt;Tebal&lt;/<span class="code-keyword">strong</span>&gt;&lt;/<span class="code-keyword">p</span>&gt;
+&lt;/<span class="code-keyword">div</span>&gt;</div>
+            </div>
+          </div>
+        </div>
+
+        <div class="error-card severity-warning">
+          <div class="card-header">
+            <div class="error-name">ID duplikat — id dipakai lebih dari sekali</div>
+            <div class="error-badges"><span class="badge badge-warning">Warning</span><span class="badge badge-logic">Logic</span></div>
+          </div>
+          <div class="card-body">
+            <p class="error-desc">Atribut <code>id</code> harus unik per halaman. Menggunakan ID yang sama dua kali menyebabkan JavaScript (<code>getElementById</code>) hanya menemukan satu, CSS berperilaku tak menentu, dan aksesibilitas rusak.</p>
+            <div class="error-cause-title">⚡ Penyebab</div>
+            <ul class="error-causes">
+              <li>Copy-paste komponen tanpa mengubah ID</li>
+              <li>Template/loop yang menghasilkan ID sama berulang</li>
+            </ul>
+            <div class="error-fix-title">🛠 Cara Fix</div>
+            <ul class="error-fixes">
+              <li>Gunakan <code>class</code> untuk styling yang berulang, <code>id</code> hanya untuk elemen unik</li>
+              <li>Di template/loop: tambahkan index — <code>id="item-1"</code>, <code>id="item-2"</code></li>
+              <li>Audit dengan DevTools: <code>document.querySelectorAll('#namaid').length</code></li>
+            </ul>
+          </div>
+        </div>
+
+        <div class="error-card severity-info">
+          <div class="card-header">
+            <div class="error-name">Elemen inline di dalam block — Struktur Invalid</div>
+            <div class="error-badges"><span class="badge badge-info">Info</span><span class="badge badge-syntax">Semantic</span></div>
+          </div>
+          <div class="card-body">
+            <p class="error-desc">HTML memiliki aturan nesting — tidak semua elemen bisa berada di dalam elemen lain. Menaruh elemen block di dalam inline menyebabkan rendering yang tidak terduga.</p>
+            <div class="error-cause-title">⚡ Contoh Invalid</div>
+            <ul class="error-causes">
+              <li><code>&lt;span&gt;&lt;div&gt;...&lt;/div&gt;&lt;/span&gt;</code> — div tidak boleh di dalam span</li>
+              <li><code>&lt;p&gt;&lt;p&gt;...&lt;/p&gt;&lt;/p&gt;</code> — p tidak bisa nested</li>
+              <li><code>&lt;a href="..."&gt;&lt;a href="..."&gt;...&lt;/a&gt;&lt;/a&gt;</code> — a nested tidak valid</li>
+            </ul>
+            <div class="error-fix-title">🛠 Cara Fix</div>
+            <ul class="error-fixes">
+              <li>Gunakan <code>&lt;div&gt;</code> atau <code>&lt;section&gt;</code> sebagai container block</li>
+              <li>Untuk styling inline: gunakan CSS <code>display</code> daripada salah memilih tag</li>
+            </ul>
+          </div>
+        </div>
+
+        <div class="error-card severity-warning">
+          <div class="card-header">
+            <div class="error-name">Script tidak dimuat / defer vs async salah pakai</div>
+            <div class="error-badges"><span class="badge badge-warning">Warning</span><span class="badge badge-logic">Logic</span></div>
+          </div>
+          <div class="card-body">
+            <p class="error-desc">JavaScript yang dimuat di tempat yang salah dapat menyebabkan DOM belum siap saat script dieksekusi, sehingga <code>getElementById</code> dan querySelector mengembalikan null.</p>
+            <div class="error-cause-title">⚡ Penyebab</div>
+            <ul class="error-causes">
+              <li>Script di <code>&lt;head&gt;</code> tanpa <code>defer</code>: DOM belum ada saat script jalan</li>
+              <li>Script manipulasi DOM sebelum elemen target tersedia di halaman</li>
+            </ul>
+            <div class="error-fix-title">🛠 Cara Fix</div>
+            <ul class="error-fixes">
+              <li>Taruh script sebelum <code>&lt;/body&gt;</code>, atau gunakan <code>defer</code></li>
+              <li><code>defer</code>: download paralel, eksekusi setelah DOM siap — untuk JS yang butuh DOM</li>
+              <li><code>async</code>: download &amp; eksekusi langsung — untuk script independen (analytics, ads)</li>
+            </ul>
+          </div>
+          <button class="card-toggle" onclick="toggleCard(this)"><span>Lihat Perbandingan defer vs async</span><span class="toggle-icon">▼</span></button>
+          <div class="card-details">
+            <div class="code-block">
+              <div class="code-header"><div class="code-dots"><div class="dot"></div><div class="dot"></div><div class="dot"></div></div><div class="code-lang">HTML — Script Loading</div></div>
+              <div class="code-content"><span class="code-comment">&lt;!-- ❌ Tanpa defer/async: blokir rendering --&gt;</span>
+&lt;<span class="code-keyword">head</span>&gt;
+  &lt;<span class="code-keyword">script</span> <span class="code-prop">src</span>=<span class="code-string">"app.js"</span>&gt;&lt;/<span class="code-keyword">script</span>&gt;  <span class="code-comment">&lt;!-- DOM belum ada! --&gt;</span>
+&lt;/<span class="code-keyword">head</span>&gt;
+
+<span class="code-comment">&lt;!-- ✅ defer — eksekusi setelah DOM siap, urutan terjaga --&gt;</span>
+&lt;<span class="code-keyword">script</span> <span class="code-prop">src</span>=<span class="code-string">"app.js"</span> <span class="code-prop">defer</span>&gt;&lt;/<span class="code-keyword">script</span>&gt;
+
+<span class="code-comment">&lt;!-- ✅ async — untuk script independen (analytics, dll) --&gt;</span>
+&lt;<span class="code-keyword">script</span> <span class="code-prop">src</span>=<span class="code-string">"analytics.js"</span> <span class="code-prop">async</span>&gt;&lt;/<span class="code-keyword">script</span>&gt;
+
+<span class="code-comment">&lt;!-- ✅ Atau taruh script sebelum &lt;/body&gt; --&gt;</span>
+&lt;<span class="code-keyword">body</span>&gt;
+  <span class="code-comment">&lt;!-- Semua konten HTML di sini --&gt;</span>
+  &lt;<span class="code-keyword">script</span> <span class="code-prop">src</span>=<span class="code-string">"app.js"</span>&gt;&lt;/<span class="code-keyword">script</span>&gt;  <span class="code-comment">&lt;!-- DOM sudah siap ✅ --&gt;</span>
+&lt;/<span class="code-keyword">body</span>&gt;</div>
+            </div>
+          </div>
+        </div>
+
+      </div>
+    </div>
+  </div><!-- end section-html -->
+
+  <!-- ========================================== -->
+  <!-- SECTION: CSS -->
+  <!-- ========================================== -->
+  <div class="error-section" id="section-css">
+    <div class="intro-banner">
+      <strong>🎨 CSS</strong> — CSS tidak melempar error — ia diam-diam mengabaikan property yang tidak dikenal. Inilah yang membuat bug CSS sangat sulit dilacak. Perlu pemahaman tentang specificity, cascading, dan model box.
+    </div>
+
+    <div class="error-category">
+      <h3 class="category-title">
+        <div class="category-icon" style="background:rgba(247,37,133,0.1);color:var(--neon-pink)">🎨</div>
+        Layout &amp; Specificity Issues
+      </h3>
+      <div class="error-grid">
+
+        <div class="error-card severity-warning">
+          <div class="card-header">
+            <div class="error-name">Style tidak berlaku — CSS Specificity War</div>
+            <div class="error-badges"><span class="badge badge-warning">Warning</span><span class="badge badge-logic">Specificity</span></div>
+          </div>
+          <div class="card-body">
+            <p class="error-desc">Style yang kamu tulis tidak berpengaruh karena ada aturan lain dengan specificity lebih tinggi yang menang. Specificity adalah "bobot" sebuah selector CSS.</p>
+            <div class="error-cause-title">⚡ Urutan Specificity (dari rendah ke tinggi)</div>
+            <ul class="error-causes">
+              <li>Tag selector: <code>div, p, h1</code> — Specificity: 0,0,1</li>
+              <li>Class, attribute, pseudo-class: <code>.class, [attr], :hover</code> — 0,1,0</li>
+              <li>ID selector: <code>#id</code> — Specificity: 1,0,0</li>
+              <li>Inline style: <code>style="..."</code> — Lebih tinggi dari ID</li>
+              <li><code>!important</code> — Menang semua kecuali !important lain</li>
+            </ul>
+            <div class="error-fix-title">🛠 Cara Fix</div>
+            <ul class="error-fixes">
+              <li>Cek di DevTools → Tab Computed → lihat style mana yang aktif/di-coret</li>
+              <li>Hindari <code>!important</code> — gunakan selector yang lebih spesifik</li>
+              <li>Gunakan metodologi BEM untuk menghindari specificity war</li>
+              <li>Refaktor ke custom properties (CSS variables) untuk konsistensi</li>
+            </ul>
+          </div>
+        </div>
+
+        <div class="error-card severity-warning">
+          <div class="card-header">
+            <div class="error-name">Flexbox — item tidak berperilaku seperti yang diharapkan</div>
+            <div class="error-badges"><span class="badge badge-warning">Warning</span><span class="badge badge-logic">Layout</span></div>
+          </div>
+          <div class="card-body">
+            <p class="error-desc">Flexbox sangat powerful tapi punya beberapa gotcha yang membingungkan pemula. Property flex diterapkan ke container dan item, dan keduanya harus dipahami.</p>
+            <div class="error-cause-title">⚡ Masalah Umum</div>
+            <ul class="error-causes">
+              <li><code>justify-content</code> tidak bekerja → item tidak punya sisa ruang / main axis salah</li>
+              <li><code>align-items</code> tidak bekerja → container tidak punya tinggi yang cukup</li>
+              <li>Item stretch ke luar container → <code>flex-wrap: nowrap</code> adalah default!</li>
+              <li>Item tidak sama tingginya → <code>align-items: stretch</code> adalah default tapi tidak berlaku jika ada height eksplisit</li>
+            </ul>
+            <div class="error-fix-title">🛠 Cara Fix</div>
+            <ul class="error-fixes">
+              <li>Tambahkan <code>flex-wrap: wrap</code> di container agar item bisa wrap</li>
+              <li>Pastikan container memiliki tinggi untuk <code>align-items</code> bekerja</li>
+              <li>Gunakan <code>min-width: 0</code> pada flex item yang terlalu lebar</li>
+              <li>Gunakan browser DevTools → Inspect → lihat flex overlay</li>
+            </ul>
+          </div>
+        </div>
+
+        <div class="error-card severity-warning">
+          <div class="card-header">
+            <div class="error-name">z-index tidak bekerja</div>
+            <div class="error-badges"><span class="badge badge-warning">Warning</span><span class="badge badge-logic">Stacking</span></div>
+          </div>
+          <div class="card-body">
+            <p class="error-desc"><code>z-index</code> hanya bekerja pada elemen yang memiliki <code>position</code> selain <code>static</code> (default). Dan z-index dibandingkan dalam stacking context yang sama — bukan secara global!</p>
+            <div class="error-cause-title">⚡ Penyebab</div>
+            <ul class="error-causes">
+              <li>Elemen masih <code>position: static</code> — z-index diabaikan</li>
+              <li>Parent memiliki <code>z-index</code> rendah yang membatasi child</li>
+              <li><code>transform</code>, <code>opacity &lt; 1</code>, <code>filter</code> menciptakan stacking context baru</li>
+            </ul>
+            <div class="error-fix-title">🛠 Cara Fix</div>
+            <ul class="error-fixes">
+              <li>Tambahkan <code>position: relative</code> (atau absolute/fixed) agar z-index bekerja</li>
+              <li>Periksa z-index semua ancestor elemen</li>
+              <li>Gunakan angka z-index yang terstruktur: 10, 100, 1000 (bukan 99999)</li>
+            </ul>
+          </div>
+        </div>
+
+        <div class="error-card severity-info">
+          <div class="card-header">
+            <div class="error-name">Margin Collapsing — margin menghilang</div>
+            <div class="error-badges"><span class="badge badge-info">Info</span><span class="badge badge-logic">Layout</span></div>
+          </div>
+          <div class="card-body">
+            <p class="error-desc">Margin vertikal antara dua elemen block yang berdekatan akan "collapse" — hanya margin terbesar yang berlaku, bukan keduanya dijumlahkan. Ini adalah perilaku yang disengaja di CSS tapi sering membingungkan.</p>
+            <div class="error-cause-title">⚡ Kapan Terjadi</div>
+            <ul class="error-causes">
+              <li>Dua block element berdampingan vertikal: margin bawah + margin atas = nilai terbesar saja</li>
+              <li>Parent tanpa padding/border: margin child pertama menjadi margin parent</li>
+              <li>Block kosong: margin atas dan bawahnya collapse jadi satu</li>
+            </ul>
+            <div class="error-fix-title">🛠 Cara Fix / Prevent</div>
+            <ul class="error-fixes">
+              <li>Tambahkan <code>padding: 1px</code> atau <code>border</code> ke parent untuk mencegah collapse</li>
+              <li>Gunakan <code>display: flex</code> atau <code>display: grid</code> pada parent — tidak ada margin collapsing</li>
+              <li>Atau gunakan <code>gap</code> di Flexbox/Grid daripada margin</li>
+            </ul>
+          </div>
+        </div>
+
+      </div>
+    </div>
+  </div><!-- end section-css -->
+
+  <!-- ========================================== -->
+  <!-- SECTION: C++ -->
+  <!-- ========================================== -->
+  <div class="error-section" id="section-cpp">
+    <div class="intro-banner">
+      <strong>⚙️ C++</strong> — Bahasa paling powerful sekaligus paling berbahaya. C++ memberi kendali penuh atas memori, tapi satu kesalahan kecil bisa menyebabkan crash, data korup, atau celah keamanan. Handle with care!
+    </div>
+
+    <div class="error-category">
+      <h3 class="category-title">
+        <div class="category-icon" style="background:rgba(255,61,87,0.1);color:var(--neon-red)">💀</div>
+        Memory Management Errors
+      </h3>
+      <div class="error-grid">
+
+        <div class="error-card severity-critical">
+          <div class="card-header">
+            <div class="error-name">Segmentation Fault (core dumped)</div>
+            <div class="error-badges"><span class="badge badge-critical">Critical</span><span class="badge badge-runtime">Runtime</span></div>
+          </div>
+          <div class="card-body">
+            <p class="error-desc">Program mencoba mengakses memori yang tidak berhak diakses. Sistem operasi langsung membunuh program. Error paling ditakuti developer C++.</p>
+            <div class="error-cause-title">⚡ Penyebab</div>
+            <ul class="error-causes">
+              <li>Dereferencing null pointer: <code>int* p = nullptr; *p = 5;</code></li>
+              <li>Array out of bounds: <code>arr[100]</code> di array ukuran 10</li>
+              <li>Stack overflow dari rekursi tak terbatas</li>
+              <li>Use-after-free: menggunakan pointer setelah memori dibebaskan</li>
+              <li>Double free: memanggil <code>delete</code> dua kali pada pointer yang sama</li>
+            </ul>
+            <div class="error-fix-title">🛠 Cara Fix</div>
+            <ul class="error-fixes">
+              <li>Selalu cek pointer: <code>if (ptr != nullptr)</code> sebelum dereference</li>
+              <li>Gunakan <code>std::vector</code> dengan <code>.at()</code> yang bounds-checked</li>
+              <li>Gunakan smart pointers: <code>std::unique_ptr</code>, <code>std::shared_ptr</code></li>
+              <li>Compile dengan sanitizer: <code>g++ -fsanitize=address,undefined</code></li>
+              <li>Debug dengan Valgrind: <code>valgrind --leak-check=full ./program</code></li>
+            </ul>
+          </div>
+          <button class="card-toggle" onclick="toggleCard(this)"><span>Lihat Smart Pointer Patterns</span><span class="toggle-icon">▼</span></button>
+          <div class="card-details">
+            <div class="code-block">
+              <div class="code-header"><div class="code-dots"><div class="dot"></div><div class="dot"></div><div class="dot"></div></div><div class="code-lang">C++</div></div>
+              <div class="code-content"><span class="code-comment">// ❌ BERBAHAYA — Raw pointer</span>
+<span class="code-keyword">int</span>* <span class="code-var">ptr</span> = <span class="code-keyword">nullptr</span>;
+*<span class="code-var">ptr</span> = <span class="code-num">42</span>; <span class="code-comment">// 💥 Segfault!</span>
+
+<span class="code-keyword">int</span>* <span class="code-var">arr</span> = <span class="code-keyword">new int</span>[<span class="code-num">5</span>];
+<span class="code-var">arr</span>[<span class="code-num">10</span>] = <span class="code-num">99</span>; <span class="code-comment">// 💥 Buffer overflow!</span>
+
+<span class="code-comment">// ✅ AMAN — Smart pointer & vector</span>
+<span class="code-keyword">#include</span> <span class="code-string">&lt;memory&gt;</span>
+<span class="code-keyword">#include</span> <span class="code-string">&lt;vector&gt;</span>
+
+<span class="code-keyword">auto</span> <span class="code-var">ptr</span> = <span class="code-func">std::make_unique</span>&lt;<span class="code-keyword">int</span>&gt;(<span class="code-num">42</span>); <span class="code-comment">// Auto-freed saat out of scope</span>
+
+<span class="code-var">std</span>::<span class="code-var">vector</span>&lt;<span class="code-keyword">int</span>&gt; <span class="code-var">vec</span>(<span class="code-num">5</span>, <span class="code-num">0</span>);
+<span class="code-keyword">try</span> {
+  <span class="code-var">vec</span>.<span class="code-func">at</span>(<span class="code-num">10</span>) = <span class="code-num">99</span>; <span class="code-comment">// Melempar std::out_of_range, tidak crash</span>
+} <span class="code-keyword">catch</span> (<span class="code-keyword">const</span> <span class="code-var">std</span>::<span class="code-var">out_of_range</span>& <span class="code-var">e</span>) {
+  <span class="code-var">std</span>::<span class="code-var">cerr</span> &lt;&lt; <span class="code-string">"Caught: "</span> &lt;&lt; <span class="code-var">e</span>.<span class="code-func">what</span>() &lt;&lt; <span class="code-string">'\n'</span>;
+}
+
+<span class="code-comment">// shared_ptr untuk ownership bersama</span>
+<span class="code-keyword">auto</span> <span class="code-var">shared</span> = <span class="code-func">std::make_shared</span>&lt;<span class="code-var">MyClass</span>&gt;();
+<span class="code-keyword">auto</span> <span class="code-var">copy</span> = <span class="code-var">shared</span>; <span class="code-comment">// Ref count naik jadi 2</span></div>
+            </div>
+          </div>
+        </div>
+
+        <div class="error-card severity-critical">
+          <div class="card-header">
+            <div class="error-name">Memory Leak — new tanpa delete</div>
+            <div class="error-badges"><span class="badge badge-critical">Critical</span><span class="badge badge-runtime">Runtime</span></div>
+          </div>
+          <div class="card-body">
+            <p class="error-desc">Memori yang dialokasikan dengan <code>new</code> harus dibebaskan dengan <code>delete</code>. Jika tidak, memori bocor terus hingga program kehabisan RAM.</p>
+            <div class="error-cause-title">⚡ Penyebab</div>
+            <ul class="error-causes">
+              <li><code>new</code> tanpa pasangan <code>delete</code></li>
+              <li>Exception terjadi sebelum <code>delete</code> dipanggil</li>
+              <li>Early return dari fungsi sebelum <code>delete</code></li>
+            </ul>
+            <div class="error-fix-title">🛠 Cara Fix</div>
+            <ul class="error-fixes">
+              <li>Gunakan smart pointer — tidak perlu delete manual sama sekali</li>
+              <li><code>unique_ptr</code> untuk ownership tunggal, <code>shared_ptr</code> untuk shared</li>
+              <li>Gunakan RAII pattern: resource dikelola dalam constructor/destructor</li>
+              <li>Audit: <code>valgrind --leak-check=full ./program</code></li>
+            </ul>
+          </div>
+        </div>
+
+        <div class="error-card severity-warning">
+          <div class="card-header">
+            <div class="error-name">Undefined Behavior — Integer Overflow</div>
+            <div class="error-badges"><span class="badge badge-warning">Warning</span><span class="badge badge-logic">Logic</span></div>
+          </div>
+          <div class="card-body">
+            <p class="error-desc">Integer signed overflow di C++ adalah <em>undefined behavior</em> — hasilnya tidak bisa diprediksi, dan compiler berhak mengoptimasi kode dengan asumsi ini tidak terjadi, yang bisa menyebabkan bug misterius.</p>
+            <div class="error-cause-title">⚡ Penyebab</div>
+            <ul class="error-causes">
+              <li><code>int</code> max adalah 2,147,483,647 — tambah 1 → undefined behavior</li>
+              <li>Perkalian dua nilai besar yang overflow</li>
+              <li>Konversi tipe yang menyebabkan truncation</li>
+            </ul>
+            <div class="error-fix-title">🛠 Cara Fix</div>
+            <ul class="error-fixes">
+              <li>Gunakan tipe lebih besar: <code>long long</code> atau <code>int64_t</code></li>
+              <li>Cek sebelum operasi: <code>if (a > INT_MAX - b) /* overflow */</code></li>
+              <li>Compile dengan: <code>-fsanitize=undefined</code> untuk deteksi</li>
+              <li>Gunakan unsigned jika nilai tidak pernah negatif</li>
+            </ul>
+          </div>
+        </div>
+
+        <div class="error-card severity-warning">
+          <div class="card-header">
+            <div class="error-name">Compilation Error: undeclared identifier</div>
+            <div class="error-badges"><span class="badge badge-warning">Warning</span><span class="badge badge-compile">Compile</span></div>
+          </div>
+          <div class="card-body">
+            <p class="error-desc">Compiler tidak bisa menemukan deklarasi untuk identifier yang kamu gunakan. C++ harus tahu semua deklarasi sebelum digunakan — berbeda dengan Python yang lebih fleksibel.</p>
+            <div class="error-cause-title">⚡ Penyebab Umum</div>
+            <ul class="error-causes">
+              <li>Lupa <code>#include</code> header yang tepat: <code>#include &lt;iostream&gt;</code></li>
+              <li>Namespace tidak ditambahkan: <code>std::cout</code> bukan <code>cout</code></li>
+              <li>Fungsi digunakan sebelum dideklarasikan (tidak ada forward declaration)</li>
+              <li>Typo nama fungsi atau variabel</li>
+            </ul>
+            <div class="error-fix-title">🛠 Cara Fix</div>
+            <ul class="error-fixes">
+              <li>Tambahkan <code>#include</code> yang sesuai di atas file</li>
+              <li>Gunakan <code>std::</code> prefix atau <code>using namespace std;</code></li>
+              <li>Letakkan prototype fungsi di atas fungsi <code>main()</code></li>
+            </ul>
+          </div>
+          <button class="card-toggle" onclick="toggleCard(this)"><span>Lihat Contoh Forward Declaration</span><span class="toggle-icon">▼</span></button>
+          <div class="card-details">
+            <div class="code-block">
+              <div class="code-header"><div class="code-dots"><div class="dot"></div><div class="dot"></div><div class="dot"></div></div><div class="code-lang">C++</div></div>
+              <div class="code-content"><span class="code-comment">// ❌ SALAH — fungsi dipakai sebelum deklarasi</span>
+<span class="code-keyword">int</span> <span class="code-func">main</span>() {
+  <span class="code-func">greet</span>(); <span class="code-comment">// ❌ 'greet' undeclared at this point</span>
+}
+
+<span class="code-keyword">void</span> <span class="code-func">greet</span>() {
+  <span class="code-var">std</span>::<span class="code-var">cout</span> &lt;&lt; <span class="code-string">"Halo!\n"</span>;
+}
+
+<span class="code-comment">// ✅ BENAR — forward declaration sebelum main</span>
+<span class="code-keyword">#include</span> <span class="code-string">&lt;iostream&gt;</span>
+
+<span class="code-keyword">void</span> <span class="code-func">greet</span>(); <span class="code-comment">// Forward declaration / prototype</span>
+
+<span class="code-keyword">int</span> <span class="code-func">main</span>() {
+  <span class="code-func">greet</span>(); <span class="code-comment">// ✅ OK sekarang</span>
+}
+
+<span class="code-keyword">void</span> <span class="code-func">greet</span>() {
+  <span class="code-var">std</span>::<span class="code-var">cout</span> &lt;&lt; <span class="code-string">"Halo!\n"</span>;
+}</div>
+            </div>
+          </div>
+        </div>
+
+        <div class="error-card severity-warning">
+          <div class="card-header">
+            <div class="error-name">Dangling Reference / Iterator Invalidation</div>
+            <div class="error-badges"><span class="badge badge-warning">Warning</span><span class="badge badge-runtime">Runtime</span></div>
+          </div>
+          <div class="card-body">
+            <p class="error-desc">Referensi atau iterator yang menunjuk ke memori yang sudah tidak valid. Modifikasi container (seperti push_back ke vector) bisa membuat semua iterator dan referensi existing menjadi invalid.</p>
+            <div class="error-cause-title">⚡ Penyebab</div>
+            <ul class="error-causes">
+              <li><code>vector::push_back()</code> reallokasi memori → semua iterator invalid</li>
+              <li>Referensi ke elemen lokal yang sudah out of scope</li>
+              <li>Menghapus elemen dari container saat iterasi</li>
+            </ul>
+            <div class="error-fix-title">🛠 Cara Fix</div>
+            <ul class="error-fixes">
+              <li>Gunakan index daripada iterator jika container bisa berubah</li>
+              <li>Reservasi kapasitas dulu: <code>vec.reserve(100)</code> untuk vector</li>
+              <li>Untuk hapus saat iterasi: gunakan idiom erase-remove</li>
+            </ul>
+          </div>
+        </div>
+
+      </div>
+    </div>
+
+    <div class="error-category">
+      <h3 class="category-title">
+        <div class="category-icon" style="background:rgba(168,85,247,0.1);color:var(--neon-purple)">🔧</div>
+        Template &amp; Modern C++ Errors
+      </h3>
+      <div class="error-grid">
+
+        <div class="error-card severity-warning">
+          <div class="card-header">
+            <div class="error-name">Template Instantiation Error — Pesan Error Panjang</div>
+            <div class="error-badges"><span class="badge badge-warning">Warning</span><span class="badge badge-compile">Compile</span></div>
+          </div>
+          <div class="card-body">
+            <p class="error-desc">Error dari template C++ bisa menghasilkan pesan error yang sangat panjang dan sulit dibaca. Ini normal — kamu harus fokus pada baris pertama dan terakhir dari error message.</p>
+            <div class="error-cause-title">⚡ Penyebab</div>
+            <ul class="error-causes">
+              <li>Tipe yang dipakai di template tidak memenuhi syarat (belum ada operator yang dibutuhkan)</li>
+              <li>Template tidak bisa di-instantiate untuk tipe yang diberikan</li>
+              <li>Missing concept constraint (C++20)</li>
+            </ul>
+            <div class="error-fix-title">🛠 Cara Fix</div>
+            <ul class="error-fixes">
+              <li>Baca baris pertama error — itu yang paling penting</li>
+              <li>Gunakan <code>static_assert</code> untuk error message yang lebih jelas</li>
+              <li>Di C++20: gunakan <code>concept</code> untuk constraint yang terbaca</li>
+              <li>Compile dengan <code>-ftemplate-backtrace-limit=5</code> untuk batasi output</li>
+            </ul>
+          </div>
+        </div>
+
+        <div class="error-card severity-info">
+          <div class="card-header">
+            <div class="error-name">std::terminate — Uncaught Exception</div>
+            <div class="error-badges"><span class="badge badge-info">Info</span><span class="badge badge-runtime">Runtime</span></div>
+          </div>
+          <div class="card-body">
+            <p class="error-desc">Exception dilempar (<code>throw</code>) tapi tidak ada <code>catch</code> yang menangkapnya. Program langsung memanggil <code>std::terminate()</code> dan berhenti.</p>
+            <div class="error-cause-title">⚡ Penyebab</div>
+            <ul class="error-causes">
+              <li>Exception melewati fungsi yang tidak memiliki <code>noexcept</code> atau try/catch</li>
+              <li>Exception dilempar di destructor saat stack unwinding (double exception)</li>
+              <li>Pure virtual function dipanggil</li>
+            </ul>
+            <div class="error-fix-title">🛠 Cara Fix</div>
+            <ul class="error-fixes">
+              <li>Bungkus <code>main()</code> dengan try/catch sebagai safety net terakhir</li>
+              <li>Jangan lempar exception dari destructor</li>
+              <li>Daftarkan custom terminate handler: <code>std::set_terminate(myHandler)</code></li>
+            </ul>
+          </div>
+        </div>
+
+      </div>
+    </div>
+  </div><!-- end section-cpp -->
+
+</main>
+
+<!-- FOOTER -->
+<footer>
+  <div class="footer-logo">⟨ Cryveth (CV) /⟩</div>
+  <p class="footer-made">// dokumentasi error lengkap untuk semua developer</p>
+  <p class="footer-credit">
+    Dibuat dengan ❤️ oleh
+    <a href="https://t.me/NortexZ" target="_blank">@NortexZ</a>
+    — Temukan di Telegram
+  </p>
+  <div class="footer-tags">
+    <span class="footer-tag">JavaScript</span>
+    <span class="footer-tag">Python</span>
+    <span class="footer-tag">HTML</span>
+    <span class="footer-tag">CSS</span>
+    <span class="footer-tag">C++</span>
+    <span class="footer-tag">Node.js</span>
+    <span class="footer-tag">Telegram Bot</span>
+    <span class="footer-tag">Telegraf</span>
+  </div>
+  <p class="footer-copy" style="margin-top:16px">© 2025 NortexZ · Cryveth Error Reference v2.0</p>
+</footer>
+
+<script>
+// TAB SWITCHING
+function switchTab(lang, event) {
+  document.querySelectorAll('.error-section').forEach(s => s.classList.remove('active'));
+  document.querySelectorAll('.lang-tab').forEach(t => t.classList.remove('active'));
+  const section = document.getElementById('section-' + lang);
+  if (section) section.classList.add('active');
+  if (event) event.currentTarget.classList.add('active');
+  section?.scrollIntoView({ behavior: 'smooth', block: 'start' });
+  // Re-run animation on new cards
+  observeCards();
+}
+
+// CARD TOGGLE
+function toggleCard(btn) {
+  const details = btn.nextElementSibling;
+  const icon = btn.querySelector('.toggle-icon');
+  const textSpan = btn.querySelector('span:first-child');
+  const isOpen = details.classList.contains('open');
+  details.classList.toggle('open', !isOpen);
+  icon.classList.toggle('open', !isOpen);
+  if (textSpan) {
+    textSpan.textContent = isOpen
+      ? textSpan.textContent.replace('Sembunyikan', 'Lihat')
+      : textSpan.textContent.replace('Lihat', 'Sembunyikan');
+  }
+}
+
+// SEARCH FILTER
+document.getElementById('searchInput').addEventListener('input', function() {
+  const q = this.value.toLowerCase().trim();
+  const activeSection = document.querySelector('.error-section.active');
+  if (!activeSection) return;
+  const cards = activeSection.querySelectorAll('.error-card');
+  cards.forEach(card => {
+    const match = !q || card.textContent.toLowerCase().includes(q);
+    card.style.display = match ? '' : 'none';
+  });
+});
+
+// SCROLL ANIMATION
+function observeCards() {
+  const observer = new IntersectionObserver((entries) => {
+    entries.forEach(e => {
+      if (e.isIntersecting) {
+        e.target.style.opacity = '1';
+        e.target.style.transform = 'translateY(0)';
+        observer.unobserve(e.target);
+      }
+    });
+  }, { threshold: 0.08 });
+
+  document.querySelectorAll('.error-section.active .error-card').forEach(card => {
+    if (card.style.opacity !== '1') {
+      card.style.opacity = '0';
+      card.style.transform = 'translateY(20px)';
+      card.style.transition = 'opacity 0.45s ease, transform 0.45s ease';
+      observer.observe(card);
+    }
+  });
+}
+
+// INIT
+document.addEventListener('DOMContentLoaded', () => {
+  observeCards();
+});
+</script>
+</body>
+</html>
